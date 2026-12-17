@@ -1,8 +1,8 @@
-import { Tabs } from 'expo-router';
+import { Tabs, useRouter } from 'expo-router';
 import { Home, MapPin, FileText, Users, AlertTriangle } from 'lucide-react-native';
 import { StyleSheet, Text, TouchableOpacity } from 'react-native';
-import { colors } from 'lib/colors';
-import { clearToken } from 'lib/auth';
+import { colors } from '../../lib/colors';
+import { clearToken } from '../../lib/auth';
 
 export default function TabsLayout() {
   return (
@@ -18,6 +18,7 @@ export default function TabsLayout() {
           fontSize: 18,
         },
         headerTintColor: colors.white,
+        headerRight: () => <SignOutButton />,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textMuted,
         tabBarStyle: {
@@ -28,7 +29,7 @@ export default function TabsLayout() {
       }}
     >
       <Tabs.Screen
-        name="(tabs)/index"
+        name="index"
         options={{
           title: 'Dashboard',
           tabBarIcon: ({ focused }: { focused: boolean }) => (
@@ -37,7 +38,7 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="(tabs)/map"
+        name="map"
         options={{
           title: 'Map',
           tabBarIcon: ({ focused }: { focused: boolean }) => (
@@ -46,7 +47,7 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="(tabs)/complaints"
+        name="complaints"
         options={{
           title: 'Complaints',
           tabBarIcon: ({ focused }: { focused: boolean }) => (
@@ -55,7 +56,7 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="(tabs)/report"
+        name="report"
         options={{
           title: 'Report',
           tabBarIcon: ({ focused }: { focused: boolean }) => (
@@ -64,7 +65,7 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="(tabs)/teams"
+        name="teams"
         options={{
           title: 'Teams',
           tabBarIcon: ({ focused }: { focused: boolean }) => (
@@ -77,9 +78,11 @@ export default function TabsLayout() {
 }
 
 function SignOutButton() {
+  const router = useRouter();
   const handlePress = async () => {
     await clearToken();
     (globalThis as any).__mobileToken = null;
+    router.replace('/auth/login');
   };
   return (
     <TouchableOpacity
@@ -91,10 +94,9 @@ function SignOutButton() {
   );
 }
 
-export { SignOutButton };
-
 const styles = StyleSheet.create({
   signOutButton: {
+    marginRight: 12,
     paddingHorizontal: 14,
     paddingVertical: 8,
     backgroundColor: 'rgba(255,255,255,0.15)',

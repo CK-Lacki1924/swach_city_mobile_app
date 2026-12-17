@@ -10,7 +10,7 @@ import {
   Alert,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Mail, Lock, Phone, ArrowRight, ShieldCheck, AlertCircle, Clock } from 'lucide-react-native';
+import { Mail, Lock, Phone, ArrowLeft, ArrowRight, ShieldCheck, AlertCircle, Clock } from 'lucide-react-native';
 import { api, extractErrorMessage } from '../../lib/api';
 import { setToken } from '../../lib/auth';
 import { colors } from '../../lib/colors';
@@ -209,7 +209,7 @@ export default function PhoneLoginScreen() {
 
           {form.role === 'worker' && (
             <Text style={styles.roleHint}>
-              As a worker, you'll be able to resolve complaints assigned to you.
+              As a worker, you&apos;ll be able to resolve complaints assigned to you.
             </Text>
           )}
 

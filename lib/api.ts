@@ -1,4 +1,4 @@
-import { Constants } from 'expo-constants';
+import Constants from 'expo-constants';
 import axios, { AxiosError } from 'axios';
 
 // Base URL for the backend API.
