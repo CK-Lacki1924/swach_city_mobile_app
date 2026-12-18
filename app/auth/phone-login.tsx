@@ -20,15 +20,10 @@ type FormType = 'phone' | 'otp';
 export default function PhoneLoginScreen() {
   const router = useRouter();
   const [formType, setFormType] = useState<FormType>('phone');
-  const [form, setForm] = useState({ phone: '', otp: '', name: '', role: 'citizen' });
+  const [form, setForm] = useState({ phone: '', otp: '', name: '' });
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [otpSent, setOtpSent] = useState(false);
-
-  const ROLES = [
-    { value: 'citizen', label: 'Citizen', description: 'Report garbage complaints' },
-    { value: 'worker', label: 'Worker', description: 'Resolve assigned complaints' },
-  ];
 
   const handleSendOTP = async () => {
     setError('');
@@ -52,8 +47,8 @@ export default function PhoneLoginScreen() {
       const res = await api.post('/auth/verify-otp', {
         phone: form.phone,
         otp: form.otp,
-        name: form.name,
-        role: form.role,
+        // Only new users need a name; sending "" would fail validation for returning users
+        name: form.name.trim() || undefined,
       });
       await startSession(res.data.data.token, res.data.data.user);
       router.replace('/(tabs)');
@@ -167,7 +162,7 @@ export default function PhoneLoginScreen() {
 
           {!otpSent && (
             <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Full name</Text>
+              <Text style={styles.inputLabel}>Full name (new users only)</Text>
               <View style={styles.inputWrapper}>
                 <Mail size={18} color={colors.textMuted} />
                 <TextInput
@@ -182,34 +177,10 @@ export default function PhoneLoginScreen() {
             </View>
           )}
 
-          <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>Register as</Text>
-            <View style={styles.roleGrid}>
-              {ROLES.map((role) => (
-                <TouchableOpacity
-                  key={role.value}
-                  style={[
-                    styles.roleButton,
-                    form.role === role.value && styles.roleButtonSelected,
-                  ]}
-                  onPress={() => setForm({ ...form, role: role.value })}
-                >
-                  <Text style={[styles.roleLabel, form.role === role.value && styles.roleLabelSelected]}>
-                    {role.label}
-                  </Text>
-                  <Text style={[styles.roleDesc, form.role === role.value && styles.roleDescSelected]}>
-                    {role.description}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          </View>
-
-          {form.role === 'worker' && (
-            <Text style={styles.roleHint}>
-              As a worker, you&apos;ll be able to resolve complaints assigned to you.
-            </Text>
-          )}
+          {/* New numbers become citizen accounts; workers use the number their officer registered */}
+          <Text style={styles.roleHint}>
+            New here? You&apos;ll get a citizen account. Municipal workers: use the phone number your officer registered.
+          </Text>
 
           {error && (
             <View style={styles.errorBanner}>

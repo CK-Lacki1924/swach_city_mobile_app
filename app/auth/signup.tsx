@@ -14,12 +14,6 @@ import { api, extractErrorMessage } from '../../lib/api';
 import { startSession } from '../../lib/session';
 import { colors } from '../../lib/colors';
 
-const ROLES = [
-  { value: 'citizen', label: 'Citizen', description: 'Report garbage complaints' },
-  { value: 'worker', label: 'Worker', description: 'Resolve assigned complaints' },
-  { value: 'officer', label: 'Officer', description: 'Manage teams and assignments' },
-];
-
 export default function SignupScreen() {
   const router = useRouter();
   const [form, setForm] = useState({
@@ -28,7 +22,6 @@ export default function SignupScreen() {
     phone: '',
     password: '',
     confirmPassword: '',
-    role: 'citizen',
   });
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -52,7 +45,6 @@ export default function SignupScreen() {
         email: form.email,
         phone: form.phone,
         password: form.password,
-        role: form.role,
       });
       await startSession(res.data.data.token, res.data.data.user);
       router.replace('/(tabs)');
@@ -154,28 +146,10 @@ export default function SignupScreen() {
             </View>
           </View>
 
-          <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>Register as</Text>
-            <View style={styles.roleGrid}>
-              {ROLES.map((role) => (
-                <TouchableOpacity
-                  key={role.value}
-                  style={[
-                    styles.roleButton,
-                    form.role === role.value && styles.roleButtonSelected,
-                  ]}
-                  onPress={() => setForm({ ...form, role: role.value })}
-                >
-                  <Text style={[styles.roleLabel, form.role === role.value && styles.roleLabelSelected]}>
-                    {role.label}
-                  </Text>
-                  <Text style={[styles.roleDesc, form.role === role.value && styles.roleDescSelected]}>
-                    {role.description}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          </View>
+          {/* Public sign-up is citizen-only; workers are added by their officer (tracker B-14) */}
+          <Text style={styles.roleDesc}>
+            Citizen accounts can report and track complaints. Municipal workers are added by their officer.
+          </Text>
 
           {error && (
             <View style={styles.errorBanner}>
