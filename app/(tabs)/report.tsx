@@ -13,6 +13,7 @@ import {
   View,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
+import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as Location from 'expo-location';
 import MapView, { Marker, MapPressEvent, MarkerDragStartEndEvent } from 'react-native-maps';
 import { useRouter } from 'expo-router';
@@ -39,6 +40,24 @@ const PRIORITIES: { value: Priority; label: string; sla: string; color: string; 
 ];
 
 const MAX_PHOTOS = 3;
+// Phone cameras produce 3–8 MB photos; uploads are shrunk to this longest side as JPEG
+const MAX_PHOTO_SIDE = 1600;
+const PHOTO_JPEG_QUALITY = 0.7;
+
+// Resize (only if larger) and re-encode as JPEG; falls back to the original if that fails
+async function shrinkPhoto(asset: ImagePicker.ImagePickerAsset): Promise<Photo> {
+  try {
+    const context = ImageManipulator.manipulate(asset.uri);
+    if (Math.max(asset.width, asset.height) > MAX_PHOTO_SIDE) {
+      context.resize(asset.width >= asset.height ? { width: MAX_PHOTO_SIDE } : { height: MAX_PHOTO_SIDE });
+    }
+    const image = await context.renderAsync();
+    const saved = await image.saveAsync({ compress: PHOTO_JPEG_QUALITY, format: SaveFormat.JPEG });
+    return { uri: saved.uri, type: 'image/jpeg' };
+  } catch {
+    return { uri: asset.uri, type: asset.mimeType || 'image/jpeg' };
+  }
+}
 const GPS_TIMEOUT_MS = 15000;
 const GEOCODE_TIMEOUT_MS = 10000;
 
@@ -91,6 +110,7 @@ export default function ReportScreen() {
   const [locationNote, setLocationNote] = useState('');
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [submitting, setSubmitting] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
   const [error, setError] = useState('');
   const [submittedId, setSubmittedId] = useState<string | null>(null);
 
@@ -158,8 +178,8 @@ export default function ReportScreen() {
     const result =
       source === 'camera' ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
     if (!result.canceled && result.assets[0]) {
-      const asset = result.assets[0];
-      setPhotos((p) => [...p, { uri: asset.uri, type: asset.mimeType || 'image/jpeg' }].slice(0, MAX_PHOTOS));
+      const photo = await shrinkPhoto(result.assets[0]);
+      setPhotos((p) => [...p, photo].slice(0, MAX_PHOTOS));
     }
   };
 
@@ -197,6 +217,7 @@ export default function ReportScreen() {
   const submit = async () => {
     if (!coords) return;
     setSubmitting(true);
+    setUploadProgress(0);
     setError('');
     try {
       const data = new FormData();
@@ -210,7 +231,12 @@ export default function ReportScreen() {
         const ext = photo.type.split('/')[1] || 'jpg';
         data.append('images', { uri: photo.uri, name: `photo_${i}.${ext}`, type: photo.type } as any);
       });
-      const res = await api.post('/complaints', data, { headers: { 'Content-Type': 'multipart/form-data' } });
+      const res = await api.post('/complaints', data, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+        onUploadProgress: (e) => {
+          if (e.total) setUploadProgress(Math.round((e.loaded / e.total) * 100));
+        },
+      });
       setSubmittedId(res.data.data.id);
     } catch (err) {
       setError(extractErrorMessage(err, 'Failed to submit the report. Please try again.'));
@@ -413,7 +439,11 @@ export default function ReportScreen() {
           disabled={submitting}
         >
           {submitting ? (
-            <ActivityIndicator color={colors.white} />
+            photos.length > 0 && uploadProgress < 100 ? (
+              <Text style={styles.primaryButtonText}>Uploading… {uploadProgress}%</Text>
+            ) : (
+              <ActivityIndicator color={colors.white} />
+            )
           ) : (
             <Text style={styles.primaryButtonText}>{step === STEPS.length - 1 ? 'Submit report' : 'Next'}</Text>
           )}
