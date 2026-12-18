@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { useFocusEffect, useRouter } from 'expo-router';
 import MapView, { Marker } from 'react-native-maps';
 import { api, extractErrorMessage } from '../../lib/api';
 import { colors } from '../../lib/colors';
@@ -15,43 +16,44 @@ interface MapComplaint {
 }
 
 const PRIORITY_COLORS: Record<string, string> = {
-  critical: '#DC2626',
-  high: '#EA580C',
-  medium: '#D97706',
-  low: '#15803D',
+  critical: '#C0392B',
+  high: '#D35400',
+  medium: '#B7950B',
+  low: '#1E8449',
+};
+
+// Bengaluru
+const initialRegion = {
+  latitude: 12.9716,
+  longitude: 77.5946,
+  latitudeDelta: 0.15,
+  longitudeDelta: 0.15,
 };
 
 export default function MapScreen() {
+  const router = useRouter();
   const [complaints, setComplaints] = useState<MapComplaint[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    let mounted = true;
-    (async () => {
-      try {
-        const res = await api.get('/dashboard/map');
-        if (!mounted) return;
-        setComplaints(res.data.data);
-      } catch (err) {
-        if (!mounted) return;
-        setError(extractErrorMessage(err, 'Failed to load map data.'));
-      } finally {
-        if (!mounted) return;
-        setLoading(false);
-      }
-    })();
-    return () => {
-      mounted = false;
-    };
+  const fetchMap = useCallback(async () => {
+    setError('');
+    try {
+      const res = await api.get('/dashboard/map');
+      setComplaints(res.data.data);
+    } catch (err) {
+      setError(extractErrorMessage(err, 'Failed to load map data.'));
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  const initialRegion = {
-    latitude: 20.5937,
-    longitude: 78.9629,
-    latitudeDelta: 10,
-    longitudeDelta: 10,
-  };
+  // Reload whenever the tab is shown, so new reports appear
+  useFocusEffect(
+    useCallback(() => {
+      fetchMap();
+    }, [fetchMap])
+  );
 
   if (loading) {
     return (
@@ -75,6 +77,7 @@ export default function MapScreen() {
             title={c.title}
             description={c.address}
             pinColor={PRIORITY_COLORS[c.priority] || colors.primary}
+            onCalloutPress={() => router.push(`/complaint/${c.id}`)}
           />
         ))}
       </MapView>
@@ -94,7 +97,7 @@ export default function MapScreen() {
       {error && (
         <View style={styles.errorBanner}>
           <Text style={styles.errorText}>{error}</Text>
-          <TouchableOpacity style={styles.retryButton} onPress={() => {} }>
+          <TouchableOpacity style={styles.retryButton} onPress={fetchMap}>
             <Text style={styles.retryText}>Retry</Text>
           </TouchableOpacity>
         </View>

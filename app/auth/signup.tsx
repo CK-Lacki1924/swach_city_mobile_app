@@ -11,7 +11,7 @@ import {
 import { useRouter } from 'expo-router';
 import { Mail, Lock, Phone, User as UserIcon, ArrowRight, ShieldCheck, AlertCircle } from 'lucide-react-native';
 import { api, extractErrorMessage } from '../../lib/api';
-import { setToken } from '../../lib/auth';
+import { startSession } from '../../lib/session';
 import { colors } from '../../lib/colors';
 
 const ROLES = [
@@ -54,9 +54,7 @@ export default function SignupScreen() {
         password: form.password,
         role: form.role,
       });
-      const token = res.data.data.token;
-      await setToken(token);
-      (globalThis as any).__mobileToken = token;
+      await startSession(res.data.data.token, res.data.data.user);
       router.replace('/(tabs)');
     } catch (err) {
       setError(extractErrorMessage(err, 'Registration failed. Please try again.'));

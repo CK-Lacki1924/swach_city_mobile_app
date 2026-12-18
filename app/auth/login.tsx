@@ -9,9 +9,9 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Lock, ArrowRight, ShieldCheck, AlertCircle, Mail as MailIcon } from 'lucide-react-native';
+import { Lock, ArrowRight, ShieldCheck, AlertCircle, Mail as MailIcon, Phone } from 'lucide-react-native';
 import { api, extractErrorMessage } from '../../lib/api';
-import { setToken } from '../../lib/auth';
+import { startSession } from '../../lib/session';
 import { colors } from '../../lib/colors';
 
 export default function LoginScreen() {
@@ -28,9 +28,7 @@ export default function LoginScreen() {
         email: form.email,
         password: form.password,
       });
-      const token = res.data.data.token;
-      await setToken(token);
-      (globalThis as any).__mobileToken = token;
+      await startSession(res.data.data.token, res.data.data.user);
       router.replace('/(tabs)');
     } catch (err) {
       setError(extractErrorMessage(err, 'Login failed. Please try again.'));
@@ -120,6 +118,11 @@ export default function LoginScreen() {
           <View style={styles.divider}>
             <Text style={styles.dividerText}>OR</Text>
           </View>
+
+          <TouchableOpacity style={styles.signupButton} onPress={() => router.push('/auth/phone-login')}>
+            <Phone size={16} color={colors.textSecondary} />
+            <Text style={styles.signupText}>Sign in with phone (OTP)</Text>
+          </TouchableOpacity>
 
           <TouchableOpacity style={styles.signupButton} onPress={() => router.push('/auth/signup')}>
             <MailIcon size={16} color={colors.textSecondary} />

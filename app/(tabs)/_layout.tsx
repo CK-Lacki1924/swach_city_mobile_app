@@ -1,10 +1,14 @@
-import { Tabs, useRouter } from 'expo-router';
+import { Tabs } from 'expo-router';
 import { Home, MapPin, FileText, Users, AlertTriangle } from 'lucide-react-native';
 import { StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { colors } from '../../lib/colors';
-import { clearToken } from '../../lib/auth';
+import { signOut, useSession } from '../../lib/session';
 
 export default function TabsLayout() {
+  const { user } = useSession();
+  // Only citizens can file complaints (the API returns 403 for other roles)
+  const canReport = user?.role === 'citizen';
+
   return (
     <Tabs
       screenOptions={{
@@ -59,6 +63,7 @@ export default function TabsLayout() {
         name="report"
         options={{
           title: 'Report',
+          href: canReport ? undefined : null,
           tabBarIcon: ({ focused }: { focused: boolean }) => (
             <AlertTriangle size={24} color={focused ? colors.primary : colors.textMuted} />
           ),
@@ -78,15 +83,9 @@ export default function TabsLayout() {
 }
 
 function SignOutButton() {
-  const router = useRouter();
-  const handlePress = async () => {
-    await clearToken();
-    (globalThis as any).__mobileToken = null;
-    router.replace('/auth/login');
-  };
   return (
     <TouchableOpacity
-      onPress={handlePress}
+      onPress={signOut}
       style={styles.signOutButton}
     >
       <Text style={styles.signOutText}>Logout</Text>

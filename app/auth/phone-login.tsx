@@ -12,7 +12,7 @@ import {
 import { useRouter } from 'expo-router';
 import { Mail, Lock, Phone, ArrowLeft, ArrowRight, ShieldCheck, AlertCircle, Clock } from 'lucide-react-native';
 import { api, extractErrorMessage } from '../../lib/api';
-import { setToken } from '../../lib/auth';
+import { startSession } from '../../lib/session';
 import { colors } from '../../lib/colors';
 
 type FormType = 'phone' | 'otp';
@@ -55,9 +55,7 @@ export default function PhoneLoginScreen() {
         name: form.name,
         role: form.role,
       });
-      const token = res.data.data.token;
-      await setToken(token);
-      (globalThis as any).__mobileToken = token;
+      await startSession(res.data.data.token, res.data.data.user);
       router.replace('/(tabs)');
     } catch (err) {
       setError(extractErrorMessage(err, 'Login failed. Please try again.'));

@@ -50,7 +50,20 @@
         }
       ],
       "./plugins/withDisableWorkManagerAutoInit.js",
-      "expo-router"
+      "expo-router",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Swach City uses your location to pinpoint the garbage spot accurately."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Swach City uses the camera so you can photograph the garbage you report.",
+          "photosPermission": "Swach City lets you attach photos of the garbage you report."
+        }
+      ]
     ],
     "extra": {
       "apiUrl": "http://192.168.1.8:3000/api",
@@ -63,6 +76,7 @@
         "projectId": "5d73a99c-5c37-465b-932f-532078556665"
       }
     },
-    "owner": "cklacki"
+    "owner": "cklacki",
+    "scheme": "swachcity"
   }
 }

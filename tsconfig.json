@@ -2,7 +2,9 @@
   "compilerOptions": {
     "target": "ES2020",
     "module": "commonjs",
-    "lib": ["ES2020"],
+    "lib": [
+      "ES2020"
+    ],
     "allowJs": true,
     "checkJs": false,
     "jsx": "react-jsx",
@@ -15,10 +17,19 @@
     "resolveJsonModule": true,
     "skipLibCheck": true,
     "paths": {
-      "lib/*": ["./lib/*"],
-      "*": ["./*"]
+      "lib/*": [
+        "./lib/*"
+      ],
+      "*": [
+        "./*"
+      ]
     },
     "types": []
   },
-  "include": ["app", "lib", "index.js"]
+  "include": [
+    "app",
+    "lib",
+    "index.js"
+  ],
+  "extends": "expo/tsconfig.base"
 }

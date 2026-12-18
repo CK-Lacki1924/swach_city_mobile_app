@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { useCallback, useState } from 'react';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator, RefreshControl } from 'react-native';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { MapPin, Clock, ShieldCheck } from 'lucide-react-native';
 import { api, extractErrorMessage } from '../../lib/api';
 import { colors } from '../../lib/colors';
@@ -30,32 +31,55 @@ const PRIORITY_STYLES: Record<string, { color: string }> = {
   low: { color: '#15803D' },
 };
 
+const PAGE_SIZE = 20;
+
 export default function ComplaintsScreen() {
+  const router = useRouter();
   const [complaints, setComplaints] = useState<Complaint[]>([]);
+  const [page, setPage] = useState(1);
+  const [pages, setPages] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
 
-  const fetchComplaints = async () => {
+  // page 1 replaces the list; later pages are appended (infinite scroll)
+  const fetchComplaints = useCallback(async (pageToLoad = 1) => {
+    setError('');
     try {
-      const res = await api.get('/complaints');
-      setComplaints(res.data.data.complaints || res.data.data);
+      const res = await api.get('/complaints', { params: { page: pageToLoad, limit: PAGE_SIZE } });
+      const data = res.data.data;
+      setComplaints((prev) => (pageToLoad === 1 ? data.complaints : [...prev, ...data.complaints]));
+      setPage(data.page);
+      setPages(data.pages);
     } catch (err) {
       setError(extractErrorMessage(err, 'Failed to load complaints.'));
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
+  }, []);
+
+  // Reload whenever the tab is shown again (e.g. after updating a complaint)
+  useFocusEffect(
+    useCallback(() => {
+      fetchComplaints(1);
+    }, [fetchComplaints])
+  );
+
+  const onRefresh = () => {
+    setRefreshing(true);
+    fetchComplaints(1);
   };
 
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    fetchComplaints();
-  }, []);
+  const onEndReached = () => {
+    if (!loading && page < pages) fetchComplaints(page + 1);
+  };
 
   const renderItem = ({ item }: { item: Complaint }) => {
     const statusStyle = STATUS_STYLES[item.status] || STATUS_STYLES.pending;
     const priorityStyle = PRIORITY_STYLES[item.priority] || { color: colors.textMuted };
     return (
-      <TouchableOpacity style={styles.complaintCard}>
+      <TouchableOpacity style={styles.complaintCard} onPress={() => router.push(`/complaint/${item.id}`)}>
         <View style={styles.complaintHeader}>
           <MapPin size={16} color={priorityStyle.color} />
           <Text style={styles.complaintTitle}>{item.title}</Text>
@@ -82,13 +106,18 @@ export default function ComplaintsScreen() {
         renderItem={renderItem}
         keyExtractor={(item) => item.id}
         ListEmptyComponent={
-          <View style={styles.emptyContainer}>
-            <ShieldCheck size={48} color={colors.textMuted} />
-            <Text style={styles.emptyTitle}>No complaints yet</Text>
-            <Text style={styles.emptySubtitle}>Reports will appear here.</Text>
-          </View>
+          loading || error ? undefined : (
+            <View style={styles.emptyContainer}>
+              <ShieldCheck size={48} color={colors.textMuted} />
+              <Text style={styles.emptyTitle}>No complaints yet</Text>
+              <Text style={styles.emptySubtitle}>Reports will appear here.</Text>
+            </View>
+          )
         }
         contentContainerStyle={styles.listContent}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[colors.primary]} />}
+        onEndReached={onEndReached}
+        onEndReachedThreshold={0.5}
       />
 
       {loading && complaints.length === 0 && (
@@ -101,7 +130,7 @@ export default function ComplaintsScreen() {
       {error && complaints.length === 0 && (
         <View style={styles.errorContainer}>
           <Text style={styles.errorTitle}>{error}</Text>
-          <TouchableOpacity style={styles.retryButton} onPress={fetchComplaints}>
+          <TouchableOpacity style={styles.retryButton} onPress={() => { setLoading(true); fetchComplaints(1); }}>
             <Text style={styles.retryText}>Retry</Text>
           </TouchableOpacity>
         </View>

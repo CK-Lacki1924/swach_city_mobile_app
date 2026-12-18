@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, View, Text, StyleSheet } from 'react-native';
 import { Slot, useRouter } from 'expo-router';
 import { getToken } from '../lib/auth';
+// Registers the sign-out-on-401 handler used by lib/api
+import '../lib/session';
 
 export default function RootLayout() {
   const router = useRouter();
