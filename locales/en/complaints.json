@@ -1,0 +1,108 @@
+{
+  "new": {
+    "title": "Report garbage",
+    "step1": { "label": "Location", "hint": "We'll use your GPS to pinpoint the spot." },
+    "step2": { "label": "Details", "hint": "Describe what you see." },
+    "step3": { "label": "Photos", "hint": "Add up to 3 photos." },
+    "step4": { "label": "Review", "hint": "Check and submit your report." },
+    "fields": {
+      "title": "Complaint title",
+      "titlePlaceholder": "e.g. Garbage overflow near bus stand",
+      "description": "Description",
+      "descriptionPlaceholder": "Describe the issue in detail…",
+      "address": "Address",
+      "addressPlaceholder": "Detecting your address…",
+      "priority": "How urgent is this?",
+      "photos": "Add photos",
+      "photoHint": "Tap to add (max 3)"
+    },
+    "success": {
+      "title": "Report submitted!",
+      "message": "Your complaint #{{id}} has been logged. Municipal officers have been notified.",
+      "cta": "View my complaints"
+    }
+  },
+  "detail": {
+    "title": "Complaint details",
+    "raisedBy": "Raised by",
+    "location": "Location",
+    "submittedOn": "Submitted",
+    "assignedTo": "Assigned to",
+    "unassigned": "Not yet assigned",
+    "photos": "Photos",
+    "noPhotos": "No photos attached.",
+    "review": "Citizen review",
+    "noReview": "No review submitted yet.",
+    "awaitingReview": "Awaiting citizen review",
+    "tabs": {
+      "details": "Details",
+      "photos": "Photos",
+      "review": "Review"
+    },
+    "description": "Description",
+    "resolvedOn": "Resolved",
+    "openInMaps": "Open in Google Maps",
+    "close": "Close",
+    "rating": "{{rating}} / 5",
+    "rewarded": "{{points}} points awarded",
+    "loadError": "Could not load this complaint."
+  },
+  "list": {
+    "title": "Complaints",
+    "filterAll": "All",
+    "sortBy": "Sort by",
+    "sortPriority": "Priority",
+    "sortDate": "Date",
+    "searchPlaceholder": "Search by title or address…",
+    "results_one": "{{count}} result",
+    "results_other": "{{count}} results",
+    "pageOf": "Page {{page}} of {{pages}}",
+    "prev": "Previous",
+    "next": "Next",
+    "noMatch": "No complaints match your filters",
+    "loading": "Loading complaints…",
+    "columns": {
+      "priority": "Priority",
+      "complaint": "Complaint",
+      "status": "Status",
+      "citizen": "Citizen",
+      "time": "Reported"
+    }
+  },
+  "manage": {
+    "title": "Manage",
+    "chooseWorker": "Choose a worker…",
+    "assigned": "Assigned to {{name}}",
+    "assignLocked": "Only pending or assigned complaints can be (re)assigned.",
+    "noWorkers": "No workers yet — add one on the Teams page.",
+    "priorityChanged": "Priority updated",
+    "award": "Award {{points}} points to {{team}}",
+    "awarded": "{{points}} points awarded to {{team}}",
+    "noTeam": "The worker who resolved this isn't in one of your teams, so points can't be awarded here.",
+    "failed": "That didn't work. Please try again."
+  },
+  "map": {
+    "title": "City map",
+    "searchPlaceholder": "Filter by title or address…",
+    "shown_one": "{{count}} complaint shown",
+    "shown_other": "{{count}} complaints shown",
+    "viewDetails": "Open detail →",
+    "reportedBy": "Reported by",
+    "loading": "Loading city map…"
+  },
+  "review": {
+    "title": "Rate the cleanup",
+    "prompt": "How well was the garbage cleared?",
+    "ratingLabel": "Your rating",
+    "commentLabel": "Comment (optional)",
+    "commentPlaceholder": "Tell us what you thought…",
+    "submit": "Submit review",
+    "thanks": "Thank you for your feedback!",
+    "pointsAwarded": "The team earned {{points}} points for this cleanup."
+  },
+  "notify": {
+    "whatsappSent": "WhatsApp + SMS sent to worker.",
+    "confirmSend": "Send notification to {{name}}?",
+    "message": "🚨 New Complaint Assigned [Priority: {{priority}}]\n\nComplaint: {{title}}\nRaised by: {{citizen}}\nAddress: {{address}}\n📍 Maps: {{mapsLink}}\n\nPriority: {{priority}} — {{sla}}\nStatus: Assigned\n\n— Swach City Municipal System"
+  }
+}

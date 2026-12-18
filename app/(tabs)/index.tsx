@@ -5,6 +5,7 @@ import { MapPin, FileText, Users, ShieldCheck, AlertTriangle, ChevronRight } fro
 import { api, extractErrorMessage } from '../../lib/api';
 import { colors } from '../../lib/colors';
 import { useSession } from '../../lib/session';
+import ReportFab from '../../components/ReportFab';
 
 interface RecentComplaint {
   id: string;
@@ -99,8 +100,10 @@ export default function DashboardScreen() {
   const recent = stats?.recentComplaints ?? [];
 
   return (
+    <View style={styles.screen}>
     <ScrollView
       style={styles.scroll}
+      contentContainerStyle={styles.scrollContent}
       showsVerticalScrollIndicator={false}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[colors.primary]} />}
     >
@@ -181,10 +184,19 @@ export default function DashboardScreen() {
         )}
       </View>
     </ScrollView>
+    {isCitizen && <ReportFab />}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+  },
+  // Room for the floating + Report button
+  scrollContent: {
+    paddingBottom: 96,
+  },
   scroll: {
     flex: 1,
     backgroundColor: colors.surface2,

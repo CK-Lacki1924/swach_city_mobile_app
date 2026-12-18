@@ -1,0 +1,20 @@
+{
+  "title": "Profile",
+  "stats": {
+    "submitted": "Reports",
+    "resolved": "Resolved",
+    "reviews": "Reviews given",
+    "points": "Points",
+    "assigned": "Assigned to me",
+    "inProgress": "In progress"
+  },
+  "settings": "Settings",
+  "language": "Language",
+  "teams": "Teams leaderboard",
+  "about": "About",
+  "aboutText": "Swach City helps citizens report garbage and municipal teams clean it up.\n\nVersion {{version}}",
+  "logout": "Log out",
+  "logoutConfirm": "Are you sure you want to log out?",
+  "chooseLanguage": "Choose language",
+  "languageNote": "Hindi and Kannada translations are coming soon; untranslated text appears in English."
+}

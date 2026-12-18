@@ -1,0 +1,47 @@
+{
+  "app": {
+    "name": "Swach City",
+    "tagline": "Spot It. Report It. Fix It.",
+    "version": "Version {{version}}"
+  },
+  "nav": {
+    "home": "Home",
+    "map": "Map",
+    "complaints": "Complaints",
+    "profile": "Profile",
+    "report": "Report garbage",
+    "teams": "Teams",
+    "back": "Back"
+  },
+  "priority": {
+    "critical": "Critical",
+    "high": "High",
+    "medium": "Medium",
+    "low": "Low"
+  },
+  "status": {
+    "pending": "Pending",
+    "assigned": "Assigned",
+    "in_progress": "In Progress",
+    "resolved": "Resolved",
+    "reviewed": "Reviewed"
+  },
+  "roles": {
+    "citizen": "Citizen",
+    "worker": "Municipal worker",
+    "officer": "Officer"
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "hi": "हिन्दी",
+    "kn": "ಕನ್ನಡ"
+  },
+  "actions": {
+    "report": "Report",
+    "cancel": "Cancel",
+    "done": "Done",
+    "retry": "Try again"
+  },
+  "loading": "Loading…"
+}

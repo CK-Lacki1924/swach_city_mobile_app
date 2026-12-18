@@ -4,6 +4,8 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { MapPin, Clock, ShieldCheck } from 'lucide-react-native';
 import { api, extractErrorMessage } from '../../lib/api';
 import { colors } from '../../lib/colors';
+import { useSession } from '../../lib/session';
+import ReportFab from '../../components/ReportFab';
 
 interface Complaint {
   id: string;
@@ -35,6 +37,7 @@ const PAGE_SIZE = 20;
 
 export default function ComplaintsScreen() {
   const router = useRouter();
+  const { user } = useSession();
   const [complaints, setComplaints] = useState<Complaint[]>([]);
   const [page, setPage] = useState(1);
   const [pages, setPages] = useState(1);
@@ -126,6 +129,8 @@ export default function ComplaintsScreen() {
           <Text style={styles.loadingText}>Loading complaints…</Text>
         </View>
       )}
+
+      {user?.role === 'citizen' && <ReportFab />}
 
       {error && complaints.length === 0 && (
         <View style={styles.errorContainer}>

@@ -29,6 +29,8 @@
   "include": [
     "app",
     "lib",
+    "theme",
+    "components",
     "index.js"
   ],
   "extends": "expo/tsconfig.base"

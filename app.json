@@ -63,7 +63,9 @@
           "cameraPermission": "Swach City uses the camera so you can photograph the garbage you report.",
           "photosPermission": "Swach City lets you attach photos of the garbage you report."
         }
-      ]
+      ],
+      "expo-font",
+      "expo-localization"
     ],
     "extra": {
       "apiUrl": "http://192.168.1.8:3000/api",

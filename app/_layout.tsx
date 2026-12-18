@@ -1,16 +1,46 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, View, Text, StyleSheet } from 'react-native';
+import { ActivityIndicator, Image, View, Text, StyleSheet } from 'react-native';
 import { Slot, useRouter } from 'expo-router';
+import Constants from 'expo-constants';
+import { useFonts } from 'expo-font';
+// Import each weight from its own path: the packages' main entry bundles every weight (~10 MB)
+import { Poppins_600SemiBold } from '@expo-google-fonts/poppins/600SemiBold';
+import { Poppins_700Bold } from '@expo-google-fonts/poppins/700Bold';
+import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
+import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
+import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
+import { useTranslation } from 'react-i18next';
 import { getToken } from '../lib/auth';
 // Registers the sign-out-on-401 handler used by lib/api
 import '../lib/session';
+// Initialises translations before any screen renders
+import '../lib/i18n';
+import { Colors, Typography, Spacing } from '../theme';
+
+const SPLASH_MIN_MS = 1500;
+const logo = require('../logos/swach_app_logo.png');
 
 export default function RootLayout() {
   const router = useRouter();
+  const { t } = useTranslation('common');
   const [checking, setChecking] = useState(true);
+  const [minTimeDone, setMinTimeDone] = useState(false);
+  const [fontsLoaded, fontError] = useFonts({
+    Poppins_600SemiBold,
+    Poppins_700Bold,
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+  });
+
+  // Keep the splash visible briefly so it doesn't just flash
+  useEffect(() => {
+    const timer = setTimeout(() => setMinTimeDone(true), SPLASH_MIN_MS);
+    return () => clearTimeout(timer);
+  }, []);
 
   // <Slot /> is always rendered so the navigator is mounted before we redirect;
-  // the loading view is drawn on top of it while the stored token is checked.
+  // the splash is drawn on top of it while the stored token is checked.
   useEffect(() => {
     let mounted = true;
     (async () => {
@@ -28,13 +58,19 @@ export default function RootLayout() {
     };
   }, [router]);
 
+  // Fonts failing to load shouldn't block the app; it falls back to the system font
+  const ready = !checking && minTimeDone && (fontsLoaded || !!fontError);
+
   return (
     <View style={styles.root}>
       <Slot />
-      {checking && (
-        <View style={styles.overlay}>
-          <ActivityIndicator size="large" color="#1B6B3A" />
-          <Text style={styles.text}>Loading…</Text>
+      {!ready && (
+        <View style={styles.splash}>
+          <Image source={logo} style={styles.logo} resizeMode="contain" accessibilityIgnoresInvertColors />
+          <Text style={[styles.name, fontsLoaded && styles.nameFont]}>{t('app.name')}</Text>
+          <Text style={[styles.tagline, fontsLoaded && styles.taglineFont]}>{t('app.tagline')}</Text>
+          <ActivityIndicator style={styles.spinner} color={Colors.primary} />
+          <Text style={styles.version}>{t('app.version', { version: Constants.expoConfig?.version ?? '' })}</Text>
         </View>
       )}
     </View>
@@ -45,7 +81,8 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
   },
-  overlay: {
+  // Spec F3 SplashScreen: white background, centred logo, tagline, version at the bottom
+  splash: {
     position: 'absolute',
     top: 0,
     right: 0,
@@ -53,11 +90,38 @@ const styles = StyleSheet.create({
     left: 0,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
+    padding: Spacing.s6,
   },
-  text: {
-    marginTop: 12,
+  logo: {
+    width: 160,
+    height: 160,
+    marginBottom: Spacing.s4,
+  },
+  name: {
+    fontSize: 26,
+    fontWeight: '700',
+    color: Colors.primary,
+  },
+  nameFont: {
+    fontFamily: Typography.display.fontFamily,
+    fontWeight: 'normal',
+  },
+  tagline: {
+    marginTop: Spacing.s1,
     fontSize: 15,
-    color: '#6B7280',
+    color: Colors.textSecondary,
+  },
+  taglineFont: {
+    fontFamily: Typography.body.fontFamily,
+  },
+  spinner: {
+    marginTop: Spacing.s6,
+  },
+  version: {
+    position: 'absolute',
+    bottom: Spacing.s10,
+    fontSize: 11,
+    color: Colors.textMuted,
   },
 });
