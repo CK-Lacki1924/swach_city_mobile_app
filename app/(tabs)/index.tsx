@@ -4,8 +4,11 @@ import { useRouter } from 'expo-router';
 import { MapPin, FileText, Users, ShieldCheck, AlertTriangle, ChevronRight } from 'lucide-react-native';
 import { api, extractErrorMessage } from '../../lib/api';
 import { colors } from '../../lib/colors';
+import { Colors, Fonts } from '../../theme';
 import { useSession } from '../../lib/session';
+import { useTranslation } from 'react-i18next';
 import ReportFab from '../../components/ReportFab';
+import { priorityColor } from '../../components/ui';
 
 interface RecentComplaint {
   id: string;
@@ -27,16 +30,10 @@ interface DashboardStats {
   recentComplaints: RecentComplaint[];
 }
 
-const PRIORITY_COLORS: Record<string, string> = {
-  critical: '#C0392B',
-  high: '#D35400',
-  medium: '#B7950B',
-  low: '#1E8449',
-};
-
 export default function DashboardScreen() {
   const router = useRouter();
   const { user } = useSession();
+  const { t } = useTranslation('common');
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -50,12 +47,12 @@ export default function DashboardScreen() {
       const res = await api.get('/dashboard/stats', { params: { since: since.toISOString() } });
       setStats(res.data.data);
     } catch (err) {
-      setError(extractErrorMessage(err, 'Failed to load dashboard statistics.'));
+      setError(extractErrorMessage(err, t('errors.dashboard')));
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -70,17 +67,17 @@ export default function DashboardScreen() {
   const isCitizen = user?.role === 'citizen';
   const byStatus = stats?.byStatus ?? {};
   const statCards = [
-    { label: isCitizen ? 'My reports' : 'Total reports', value: stats?.totalComplaints ?? 0, icon: FileText, color: colors.primary },
-    { label: 'Pending', value: byStatus.pending ?? 0, icon: AlertTriangle, color: '#D35400' },
-    { label: 'Resolved', value: (byStatus.resolved ?? 0) + (byStatus.reviewed ?? 0), icon: ShieldCheck, color: '#1E8449' },
-    { label: 'Resolution rate', value: `${Math.round(stats?.resolutionRate ?? 0)}%`, icon: ShieldCheck, color: colors.primary },
+    { label: isCitizen ? t('home.myReports') : t('home.totalReports'), value: stats?.totalComplaints ?? 0, icon: FileText, color: colors.primary },
+    { label: t('home.pending'), value: byStatus.pending ?? 0, icon: AlertTriangle, color: Colors.high },
+    { label: t('home.resolved'), value: (byStatus.resolved ?? 0) + (byStatus.reviewed ?? 0), icon: ShieldCheck, color: Colors.low },
+    { label: t('home.resolutionRate'), value: `${Math.round(stats?.resolutionRate ?? 0)}%`, icon: ShieldCheck, color: colors.primary },
   ];
 
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
         <ActivityIndicator size="large" color={colors.primary} />
-        <Text style={styles.loadingText}>Loading dashboard…</Text>
+        <Text style={styles.loadingText}>{t('loadingScreen.dashboard')}</Text>
       </View>
     );
   }
@@ -88,10 +85,10 @@ export default function DashboardScreen() {
   if (error && !stats) {
     return (
       <View style={styles.errorContainer}>
-        <Text style={styles.errorTitle}>Failed to load dashboard</Text>
+        <Text style={styles.errorTitle}>{t('home.loadFailed')}</Text>
         <Text style={styles.errorMessage}>{error}</Text>
         <TouchableOpacity style={styles.retryButton} onPress={() => { setLoading(true); fetchStats(); }}>
-          <Text style={styles.retryText}>Retry</Text>
+          <Text style={styles.retryText}>{t('actions.retry')}</Text>
         </TouchableOpacity>
       </View>
     );
@@ -108,8 +105,8 @@ export default function DashboardScreen() {
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[colors.primary]} />}
     >
       <View style={styles.header}>
-        <Text style={styles.greeting}>Hello{user?.name ? `, ${user.name.split(' ')[0]}` : ''} 👋</Text>
-        <Text style={styles.subtitle}>Overview of city cleanliness reports</Text>
+        <Text style={styles.greeting}>{user?.name ? t('home.hello', { name: user.name.split(' ')[0] }) : t('home.helloNoName')}</Text>
+        <Text style={styles.subtitle}>{t('home.subtitle')}</Text>
       </View>
 
       <View style={styles.statsGrid}>
@@ -124,57 +121,57 @@ export default function DashboardScreen() {
 
       <View style={styles.summaryCard}>
         <View style={styles.summaryRow}>
-          <Text style={styles.summaryLabel}>Resolved today</Text>
+          <Text style={styles.summaryLabel}>{t('home.resolvedToday')}</Text>
           <Text style={styles.summaryValue}>{stats?.resolvedToday ?? 0}</Text>
         </View>
         <View style={styles.summaryRow}>
-          <Text style={styles.summaryLabel}>Average rating</Text>
-          <Text style={styles.summaryValue}>{(stats?.avgRating ?? 0).toFixed(1)} / 5</Text>
+          <Text style={styles.summaryLabel}>{t('home.avgRating')}</Text>
+          <Text style={styles.summaryValue}>{t('home.ratingValue', { rating: (stats?.avgRating ?? 0).toFixed(1) })}</Text>
         </View>
         <View style={[styles.summaryRow, styles.summaryRowLast]}>
-          <Text style={styles.summaryLabel}>By priority</Text>
+          <Text style={styles.summaryLabel}>{t('home.byPriority')}</Text>
           <Text style={styles.summaryValue}>
             {['critical', 'high', 'medium', 'low']
-              .map((p) => `${p[0].toUpperCase()}${p.slice(1)} ${stats?.byPriority?.[p] ?? 0}`)
+              .map((p) => `${t(`priority.${p}`)} ${stats?.byPriority?.[p] ?? 0}`)
               .join(' · ')}
           </Text>
         </View>
       </View>
 
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Quick actions</Text>
+        <Text style={styles.sectionTitle}>{t('home.quickActions')}</Text>
         <View style={styles.actions}>
           <TouchableOpacity style={styles.actionCard} onPress={() => router.push('/map')}>
             <MapPin size={24} color={colors.primary} />
-            <Text style={styles.actionLabel}>View map</Text>
+            <Text style={styles.actionLabel}>{t('home.viewMap')}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.actionCard} onPress={() => router.push('/complaints')}>
             <FileText size={24} color={colors.primary} />
-            <Text style={styles.actionLabel}>{isCitizen ? 'My complaints' : 'Complaints'}</Text>
+            <Text style={styles.actionLabel}>{isCitizen ? t('home.myComplaints') : t('home.complaints')}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.actionCard} onPress={() => router.push('/teams')}>
             <Users size={24} color={colors.primary} />
-            <Text style={styles.actionLabel}>Teams</Text>
+            <Text style={styles.actionLabel}>{t('home.teams')}</Text>
           </TouchableOpacity>
         </View>
       </View>
 
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Recent reports</Text>
+        <Text style={styles.sectionTitle}>{t('home.recent')}</Text>
         {recent.length === 0 ? (
-          <Text style={styles.emptyText}>No reports yet.</Text>
+          <Text style={styles.emptyText}>{t('home.noReports')}</Text>
         ) : (
           <View style={styles.activityList}>
             {recent.slice(0, 5).map((c) => (
               <TouchableOpacity
                 key={c.id}
-                style={[styles.recentItem, { borderLeftColor: PRIORITY_COLORS[c.priority] || colors.border }]}
+                style={[styles.recentItem, { borderLeftColor: priorityColor(c.priority) }]}
                 onPress={() => router.push(`/complaint/${c.id}`)}
               >
                 <View style={styles.recentText}>
                   <Text style={styles.recentTitle} numberOfLines={1}>{c.title}</Text>
                   <Text style={styles.recentMeta} numberOfLines={1}>
-                    {c.address} · {c.status.replace('_', ' ')}
+                    {c.address} · {t(`status.${c.status}`)}
                   </Text>
                 </View>
                 <ChevronRight size={18} color={colors.textMuted} />
@@ -208,6 +205,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface2,
   },
   loadingText: {
+    fontFamily: Fonts.bodyRegular,
     marginTop: 12,
     fontSize: 15,
     color: colors.textSecondary,
@@ -220,12 +218,13 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface2,
   },
   errorTitle: {
+    fontFamily: Fonts.displayBold,
     fontSize: 18,
-    fontWeight: '700',
     color: colors.textPrimary,
     marginBottom: 8,
   },
   errorMessage: {
+    fontFamily: Fonts.bodyRegular,
     fontSize: 14,
     color: colors.textSecondary,
     textAlign: 'center',
@@ -239,7 +238,7 @@ const styles = StyleSheet.create({
   },
   retryText: {
     color: colors.white,
-    fontWeight: '600',
+    fontFamily: Fonts.bodySemiBold,
   },
   header: {
     paddingHorizontal: 20,
@@ -247,11 +246,12 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
   },
   greeting: {
+    fontFamily: Fonts.displayBold,
     fontSize: 24,
-    fontWeight: '800',
     color: colors.textPrimary,
   },
   subtitle: {
+    fontFamily: Fonts.bodyRegular,
     fontSize: 15,
     color: colors.textSecondary,
     marginTop: 4,
@@ -277,14 +277,14 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   statValue: {
+    fontFamily: Fonts.displayBold,
     fontSize: 22,
-    fontWeight: '800',
     color: colors.textPrimary,
     marginTop: 4,
   },
   statLabel: {
+    fontFamily: Fonts.bodySemiBold,
     fontSize: 12,
-    fontWeight: '600',
     color: colors.textSecondary,
   },
   summaryCard: {
@@ -313,14 +313,15 @@ const styles = StyleSheet.create({
     borderBottomWidth: 0,
   },
   summaryLabel: {
+    fontFamily: Fonts.bodyRegular,
     fontSize: 14,
     color: colors.textSecondary,
   },
   summaryValue: {
+    fontFamily: Fonts.bodySemiBold,
     flexShrink: 1,
     textAlign: 'right',
     fontSize: 14,
-    fontWeight: '700',
     color: colors.textPrimary,
   },
   section: {
@@ -328,8 +329,8 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
   },
   sectionTitle: {
+    fontFamily: Fonts.displayBold,
     fontSize: 17,
-    fontWeight: '700',
     color: colors.textPrimary,
     marginBottom: 12,
   },
@@ -349,8 +350,8 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   actionLabel: {
+    fontFamily: Fonts.bodySemiBold,
     fontSize: 13,
-    fontWeight: '600',
     color: colors.textPrimary,
     textAlign: 'center',
   },
@@ -370,17 +371,19 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   recentTitle: {
+    fontFamily: Fonts.bodySemiBold,
     fontSize: 15,
-    fontWeight: '600',
     color: colors.textPrimary,
   },
   recentMeta: {
+    fontFamily: Fonts.bodyRegular,
     fontSize: 12,
     color: colors.textSecondary,
     marginTop: 2,
     textTransform: 'capitalize',
   },
   emptyText: {
+    fontFamily: Fonts.bodyRegular,
     fontSize: 14,
     color: colors.textSecondary,
   },

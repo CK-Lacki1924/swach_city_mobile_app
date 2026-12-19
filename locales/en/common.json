@@ -17,7 +17,13 @@
     "critical": "Critical",
     "high": "High",
     "medium": "Medium",
-    "low": "Low"
+    "low": "Low",
+    "sla": {
+      "critical": "Act within 2 hours",
+      "high": "Act within 4 hours",
+      "medium": "Act within 24 hours",
+      "low": "Act within 72 hours"
+    }
   },
   "status": {
     "pending": "Pending",
@@ -43,5 +49,53 @@
     "done": "Done",
     "retry": "Try again"
   },
-  "loading": "Loading…"
+  "loading": "Loading…",
+  "errors": {
+    "dashboard": "Failed to load the dashboard.",
+    "complaints": "Failed to load complaints.",
+    "map": "Failed to load map data.",
+    "teams": "Failed to load teams."
+  },
+  "loadingScreen": {
+    "dashboard": "Loading dashboard…",
+    "complaints": "Loading complaints…",
+    "map": "Loading map…",
+    "teams": "Loading teams…"
+  },
+  "home": {
+    "hello": "Hello, {{name}} 👋",
+    "helloNoName": "Hello 👋",
+    "subtitle": "Overview of city cleanliness reports",
+    "loadFailed": "Failed to load dashboard",
+    "myReports": "My reports",
+    "totalReports": "Total reports",
+    "pending": "Pending",
+    "resolved": "Resolved",
+    "resolutionRate": "Resolution rate",
+    "resolvedToday": "Resolved today",
+    "avgRating": "Average rating",
+    "ratingValue": "{{rating}} / 5",
+    "byPriority": "By priority",
+    "quickActions": "Quick actions",
+    "viewMap": "View map",
+    "myComplaints": "My complaints",
+    "complaints": "Complaints",
+    "teams": "Teams",
+    "recent": "Recent reports",
+    "noReports": "No reports yet."
+  },
+  "list": {
+    "emptyTitle": "No complaints yet",
+    "emptySubtitle": "Reports will appear here."
+  },
+  "map": {
+    "legend": "Priority"
+  },
+  "teamsScreen": {
+    "emptyTitle": "No teams yet",
+    "emptySubtitle": "Teams created by officers will appear here.",
+    "officer": "Officer: {{name}}",
+    "totalPoints": "{{points}} total points",
+    "memberPoints": "{{points}} pts"
+  }
 }

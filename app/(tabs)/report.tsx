@@ -20,23 +20,20 @@ import { useRouter } from 'expo-router';
 import { Camera, CheckCircle, Crosshair, Plus, X } from 'lucide-react-native';
 import { api, extractErrorMessage } from '../../lib/api';
 import { colors } from '../../lib/colors';
+import { Colors, Fonts } from '../../theme';
+import { useTranslation } from 'react-i18next';
 
 type Priority = 'critical' | 'high' | 'medium' | 'low';
 interface Coords { latitude: number; longitude: number }
 interface Photo { uri: string; type: string }
 
-const STEPS = [
-  { label: 'Location', hint: "We'll use your GPS to pinpoint the spot." },
-  { label: 'Details', hint: 'Describe what you see.' },
-  { label: 'Photos', hint: 'Add up to 3 photos.' },
-  { label: 'Review', hint: 'Check and submit your report.' },
-];
+const STEPS = ['location', 'details', 'photos', 'review'] as const;
 
-const PRIORITIES: { value: Priority; label: string; sla: string; color: string; bg: string }[] = [
-  { value: 'critical', label: 'Critical', sla: 'Act within 2 hours', color: '#C0392B', bg: '#FDEDEC' },
-  { value: 'high', label: 'High', sla: 'Act within 4 hours', color: '#D35400', bg: '#FEF0E7' },
-  { value: 'medium', label: 'Medium', sla: 'Act within 24 hours', color: '#B7950B', bg: '#FEF9E7' },
-  { value: 'low', label: 'Low', sla: 'Act within 72 hours', color: '#1E8449', bg: '#EAFAF1' },
+const PRIORITIES: { value: Priority; color: string; bg: string }[] = [
+  { value: 'critical', color: Colors.critical, bg: Colors.criticalBg },
+  { value: 'high', color: Colors.high, bg: Colors.highBg },
+  { value: 'medium', color: Colors.medium, bg: Colors.mediumBg },
+  { value: 'low', color: Colors.low, bg: Colors.lowBg },
 ];
 
 const MAX_PHOTOS = 3;
@@ -82,17 +79,18 @@ function formatAddress(a: Location.LocationGeocodedAddress | undefined): string 
 }
 
 function StepIndicator({ step }: { step: number }) {
+  const { t } = useTranslation('complaints');
   return (
     <View style={styles.stepper}>
       {STEPS.map((s, i) => (
-        <View key={s.label} style={styles.stepItem}>
+        <View key={s} style={styles.stepItem}>
           {i > 0 && <View style={[styles.stepLine, i <= step && styles.stepLineDone]} />}
           <View style={[styles.stepCircle, i < step && styles.stepCircleDone, i === step && styles.stepCircleActive]}>
             <Text style={[styles.stepNumber, i < step && styles.stepNumberDone, i === step && styles.stepNumberActive]}>
               {i + 1}
             </Text>
           </View>
-          <Text style={[styles.stepLabel, i === step && styles.stepLabelActive]}>{s.label}</Text>
+          <Text style={[styles.stepLabel, i === step && styles.stepLabelActive]}>{t(`wizard.steps.${s}`)}</Text>
         </View>
       ))}
     </View>
@@ -101,6 +99,8 @@ function StepIndicator({ step }: { step: number }) {
 
 export default function ReportScreen() {
   const router = useRouter();
+  const { t } = useTranslation('complaints');
+  const { t: tc } = useTranslation('common');
   const mapRef = useRef<MapView>(null);
   const [step, setStep] = useState(0);
   const [form, setForm] = useState(emptyForm);
@@ -137,7 +137,7 @@ export default function ReportScreen() {
     try {
       const permission = await Location.requestForegroundPermissionsAsync();
       if (!permission.granted) {
-        setLocationNote('Location permission was denied. Tap the map to place the pin and type the address.');
+        setLocationNote(t('wizard.permissionDenied'));
         return;
       }
       // Show the last known fix straight away (if any), then refine with a fresh one.
@@ -151,14 +151,14 @@ export default function ReportScreen() {
       if (position) {
         placePin({ latitude: position.coords.latitude, longitude: position.coords.longitude });
       } else if (!lastKnown) {
-        setLocationNote("Couldn't get a GPS fix. Tap the map to place the pin, or try Re-detect outdoors.");
+        setLocationNote(t('wizard.noFix'));
       }
     } catch {
-      setLocationNote("Couldn't get your GPS position. Tap the map to place the pin.");
+      setLocationNote(t('wizard.gpsFailed'));
     } finally {
       setLocating(false);
     }
-  }, [placePin]);
+  }, [placePin, t]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -171,7 +171,7 @@ export default function ReportScreen() {
         ? await ImagePicker.requestCameraPermissionsAsync()
         : await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) {
-      Alert.alert('Permission required', `Allow ${source === 'camera' ? 'camera' : 'photo'} access to add photos.`);
+      Alert.alert(t('wizard.photoPermissionTitle'), source === 'camera' ? t('wizard.cameraPermission') : t('wizard.galleryPermission'));
       return;
     }
     const options: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.7 };
@@ -184,21 +184,21 @@ export default function ReportScreen() {
   };
 
   const choosePhotoSource = () =>
-    Alert.alert('Add photo', undefined, [
-      { text: 'Take photo', onPress: () => addPhoto('camera') },
-      { text: 'Choose from gallery', onPress: () => addPhoto('library') },
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('wizard.addPhoto'), undefined, [
+      { text: t('wizard.takePhoto'), onPress: () => addPhoto('camera') },
+      { text: t('wizard.chooseGallery'), onPress: () => addPhoto('library') },
+      { text: tc('actions.cancel'), style: 'cancel' },
     ]);
 
   // Returns an error message if the current step isn't complete
   const validateStep = (): string => {
     if (step === 0) {
-      if (!coords) return 'Place the pin on the map (or allow location access).';
-      if (!form.address.trim()) return 'Enter the address.';
+      if (!coords) return t('wizard.needPin');
+      if (!form.address.trim()) return t('wizard.needAddress');
     }
     if (step === 1) {
-      if (!form.title.trim()) return 'Enter a complaint title.';
-      if (!form.description.trim()) return 'Describe the issue.';
+      if (!form.title.trim()) return t('wizard.needTitle');
+      if (!form.description.trim()) return t('wizard.needDescription');
     }
     return '';
   };
@@ -239,7 +239,7 @@ export default function ReportScreen() {
       });
       setSubmittedId(res.data.data.id);
     } catch (err) {
-      setError(extractErrorMessage(err, 'Failed to submit the report. Please try again.'));
+      setError(extractErrorMessage(err, t('wizard.submitFailed')));
     } finally {
       setSubmitting(false);
     }
@@ -257,15 +257,15 @@ export default function ReportScreen() {
     return (
       <View style={styles.success}>
         <CheckCircle size={64} color={colors.primary} />
-        <Text style={styles.successTitle}>Report submitted!</Text>
+        <Text style={styles.successTitle}>{t('new.success.title')}</Text>
         <Text style={styles.successText}>
-          Your complaint #{submittedId.slice(0, 8)} has been logged. Municipal officers have been notified.
+          {t('new.success.message', { id: submittedId.slice(0, 8) })}
         </Text>
         <TouchableOpacity style={styles.primaryButton} onPress={() => router.push(`/complaint/${submittedId}`)}>
-          <Text style={styles.primaryButtonText}>View my report</Text>
+          <Text style={styles.primaryButtonText}>{t('wizard.viewReport')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.ghostButton} onPress={reset}>
-          <Text style={styles.ghostButtonText}>Report another</Text>
+          <Text style={styles.ghostButtonText}>{t('wizard.another')}</Text>
         </TouchableOpacity>
       </View>
     );
@@ -277,7 +277,7 @@ export default function ReportScreen() {
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <StepIndicator step={step} />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Text style={styles.hint}>{STEPS[step].hint}</Text>
+        <Text style={styles.hint}>{t(`wizard.hints.${STEPS[step]}`)}</Text>
 
         {step === 0 && (
           <View style={styles.card}>
@@ -300,48 +300,48 @@ export default function ReportScreen() {
               {locating && !coords && (
                 <View style={styles.mapOverlay}>
                   <ActivityIndicator color={colors.primary} />
-                  <Text style={styles.muted}>Detecting your location…</Text>
+                  <Text style={styles.muted}>{t('wizard.detecting')}</Text>
                 </View>
               )}
             </View>
             <TouchableOpacity style={styles.secondaryButton} onPress={detectLocation} disabled={locating}>
               <Crosshair size={16} color={colors.primary} />
-              <Text style={styles.secondaryButtonText}>Re-detect location</Text>
+              <Text style={styles.secondaryButtonText}>{t('wizard.redetect')}</Text>
             </TouchableOpacity>
             {locationNote ? <Text style={styles.note}>{locationNote}</Text> : null}
-            <Text style={styles.label}>Address</Text>
+            <Text style={styles.label}>{t('new.fields.address')}</Text>
             <TextInput
               style={styles.input}
-              placeholder={lookingUpAddress ? 'Detecting your address…' : 'Type the address or a nearby landmark'}
+              placeholder={lookingUpAddress ? t('new.fields.addressPlaceholder') : t('wizard.addressTyped')}
               placeholderTextColor={colors.textMuted}
               value={form.address}
               onChangeText={(address) => setForm((f) => ({ ...f, address }))}
               multiline
             />
-            <Text style={styles.muted}>Drag the pin or tap the map to adjust the spot.</Text>
+            <Text style={styles.muted}>{t('wizard.dragHint')}</Text>
           </View>
         )}
 
         {step === 1 && (
           <View style={styles.card}>
-            <Text style={styles.label}>Complaint title</Text>
+            <Text style={styles.label}>{t('new.fields.title')}</Text>
             <TextInput
               style={styles.input}
-              placeholder="e.g. Garbage overflow near bus stand"
+              placeholder={t('new.fields.titlePlaceholder')}
               placeholderTextColor={colors.textMuted}
               value={form.title}
               onChangeText={(title) => setForm((f) => ({ ...f, title }))}
             />
-            <Text style={styles.label}>Description</Text>
+            <Text style={styles.label}>{t('new.fields.description')}</Text>
             <TextInput
               style={[styles.input, styles.multiline]}
-              placeholder="Describe the issue in detail…"
+              placeholder={t('new.fields.descriptionPlaceholder')}
               placeholderTextColor={colors.textMuted}
               multiline
               value={form.description}
               onChangeText={(description) => setForm((f) => ({ ...f, description }))}
             />
-            <Text style={styles.label}>How urgent is this?</Text>
+            <Text style={styles.label}>{t('new.fields.priority')}</Text>
             {PRIORITIES.map((p) => {
               const selected = form.priority === p.value;
               return (
@@ -354,8 +354,8 @@ export default function ReportScreen() {
                 >
                   <View style={[styles.priorityDot, { backgroundColor: p.color }]} />
                   <View>
-                    <Text style={[styles.priorityLabel, selected && { color: p.color }]}>{p.label}</Text>
-                    <Text style={styles.muted}>{p.sla}</Text>
+                    <Text style={[styles.priorityLabel, selected && { color: p.color }]}>{tc(`priority.${p.value}`)}</Text>
+                    <Text style={styles.muted}>{tc(`priority.sla.${p.value}`)}</Text>
                   </View>
                 </TouchableOpacity>
               );
@@ -374,7 +374,7 @@ export default function ReportScreen() {
                     <TouchableOpacity
                       style={styles.removePhoto}
                       onPress={() => setPhotos((p) => p.filter((_, idx) => idx !== i))}
-                      accessibilityLabel="Remove photo"
+                      accessibilityLabel={t('wizard.removePhoto')}
                       hitSlop={8}
                     >
                       <X size={14} color={colors.white} />
@@ -386,14 +386,14 @@ export default function ReportScreen() {
                     style={[styles.photoSlot, styles.photoEmpty]}
                     onPress={choosePhotoSource}
                     disabled={i !== photos.length}
-                    accessibilityLabel="Add photo"
+                    accessibilityLabel={t('wizard.addPhoto')}
                   >
                     {i === photos.length ? <Plus size={24} color={colors.primary} /> : <Camera size={20} color={colors.border} />}
                   </TouchableOpacity>
                 );
               })}
             </View>
-            <Text style={styles.muted}>Tap to add (max 3). Photos are optional but help the team find the spot.</Text>
+            <Text style={styles.muted}>{t('wizard.photosHint')}</Text>
           </View>
         )}
 
@@ -402,13 +402,13 @@ export default function ReportScreen() {
             <Text style={styles.summaryTitle}>{form.title}</Text>
             <View style={[styles.badge, { backgroundColor: selectedPriority.bg }]}>
               <Text style={[styles.badgeText, { color: selectedPriority.color }]}>
-                {selectedPriority.label} · {selectedPriority.sla}
+                {tc(`priority.${selectedPriority.value}`)} · {tc(`priority.sla.${selectedPriority.value}`)}
               </Text>
             </View>
             <Text style={styles.summaryText}>{form.description}</Text>
-            <Text style={styles.label}>Location</Text>
+            <Text style={styles.label}>{t('wizard.steps.location')}</Text>
             <Text style={styles.summaryText}>{form.address}</Text>
-            <Text style={styles.label}>Photos</Text>
+            <Text style={styles.label}>{t('wizard.steps.photos')}</Text>
             {photos.length ? (
               <View style={styles.photoRow}>
                 {photos.map((p) => (
@@ -416,7 +416,7 @@ export default function ReportScreen() {
                 ))}
               </View>
             ) : (
-              <Text style={styles.muted}>No photos</Text>
+              <Text style={styles.muted}>{t('wizard.noPhotos')}</Text>
             )}
           </View>
         )}
@@ -428,7 +428,7 @@ export default function ReportScreen() {
       <View style={styles.footer}>
         {step > 0 ? (
           <TouchableOpacity style={styles.backButton} onPress={back} disabled={submitting}>
-            <Text style={styles.backText}>Back</Text>
+            <Text style={styles.backText}>{t('wizard.back')}</Text>
           </TouchableOpacity>
         ) : (
           <View />
@@ -440,12 +440,12 @@ export default function ReportScreen() {
         >
           {submitting ? (
             photos.length > 0 && uploadProgress < 100 ? (
-              <Text style={styles.primaryButtonText}>Uploading… {uploadProgress}%</Text>
+              <Text style={styles.primaryButtonText}>{t('wizard.uploading', { percent: uploadProgress })}</Text>
             ) : (
               <ActivityIndicator color={colors.white} />
             )
           ) : (
-            <Text style={styles.primaryButtonText}>{step === STEPS.length - 1 ? 'Submit report' : 'Next'}</Text>
+            <Text style={styles.primaryButtonText}>{step === STEPS.length - 1 ? t('wizard.submit') : t('wizard.next')}</Text>
           )}
         </TouchableOpacity>
       </View>
@@ -456,7 +456,8 @@ export default function ReportScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.surface2 },
   content: { padding: 16, paddingBottom: 32, gap: 12 },
-  hint: { fontSize: 14, color: colors.textSecondary },
+  hint: {
+    fontFamily: Fonts.bodyRegular, fontSize: 14, color: colors.textSecondary },
   card: { backgroundColor: colors.surface, borderRadius: 10, padding: 16, gap: 10 },
   stepper: {
     flexDirection: 'row',
@@ -481,11 +482,13 @@ const styles = StyleSheet.create({
   },
   stepCircleDone: { backgroundColor: colors.primary, borderColor: colors.primary },
   stepCircleActive: { borderColor: colors.primary },
-  stepNumber: { fontSize: 13, fontWeight: '700', color: colors.textMuted },
+  stepNumber: {
+    fontFamily: Fonts.bodySemiBold, fontSize: 13, color: colors.textMuted },
   stepNumberDone: { color: colors.white },
   stepNumberActive: { color: colors.primary },
-  stepLabel: { marginTop: 4, fontSize: 11, color: colors.textMuted },
-  stepLabelActive: { color: colors.primary, fontWeight: '700' },
+  stepLabel: {
+    fontFamily: Fonts.bodyRegular, marginTop: 4, fontSize: 11, color: colors.textMuted },
+  stepLabelActive: { color: colors.primary, fontFamily: Fonts.bodySemiBold },
   mapWrap: { height: 200, borderRadius: 10, overflow: 'hidden' },
   map: { flex: 1 },
   mapOverlay: {
@@ -499,8 +502,10 @@ const styles = StyleSheet.create({
     gap: 8,
     backgroundColor: 'rgba(255,255,255,0.75)',
   },
-  label: { fontSize: 13, fontWeight: '600', color: colors.textSecondary, marginTop: 4 },
+  label: {
+    fontFamily: Fonts.bodySemiBold, fontSize: 13, color: colors.textSecondary, marginTop: 4 },
   input: {
+    fontFamily: Fonts.bodyRegular,
     minHeight: 44,
     borderWidth: 1,
     borderColor: colors.border,
@@ -512,8 +517,10 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
   },
   multiline: { minHeight: 100, textAlignVertical: 'top' },
-  muted: { fontSize: 13, color: colors.textMuted },
-  note: { fontSize: 13, color: colors.critical },
+  muted: {
+    fontFamily: Fonts.bodyRegular, fontSize: 13, color: colors.textMuted },
+  note: {
+    fontFamily: Fonts.bodyRegular, fontSize: 13, color: colors.critical },
   priorityCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -525,7 +532,8 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   priorityDot: { width: 14, height: 14, borderRadius: 7 },
-  priorityLabel: { fontSize: 15, fontWeight: '700', color: colors.textPrimary },
+  priorityLabel: {
+    fontFamily: Fonts.bodySemiBold, fontSize: 15, color: colors.textPrimary },
   photoRow: { flexDirection: 'row', gap: 10 },
   photoSlot: { flex: 1, aspectRatio: 1, borderRadius: 10, overflow: 'hidden' },
   photoEmpty: {
@@ -547,12 +555,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  summaryTitle: { fontSize: 18, fontWeight: '700', color: colors.textPrimary },
-  summaryText: { fontSize: 15, color: colors.textPrimary },
+  summaryTitle: {
+    fontFamily: Fonts.displayBold, fontSize: 18, color: colors.textPrimary },
+  summaryText: {
+    fontFamily: Fonts.bodyRegular, fontSize: 15, color: colors.textPrimary },
   summaryPhoto: { width: 72, height: 72, borderRadius: 8 },
   badge: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 6 },
-  badgeText: { fontSize: 12, fontWeight: '700' },
-  error: { fontSize: 14, color: colors.critical },
+  badgeText: {
+    fontFamily: Fonts.bodySemiBold, fontSize: 12 },
+  error: {
+    fontFamily: Fonts.bodyRegular, fontSize: 14, color: colors.critical },
   footer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -563,7 +575,8 @@ const styles = StyleSheet.create({
     borderTopColor: colors.border,
   },
   backButton: { minHeight: 44, minWidth: 64, justifyContent: 'center' },
-  backText: { fontSize: 16, fontWeight: '600', color: colors.textSecondary },
+  backText: {
+    fontFamily: Fonts.bodySemiBold, fontSize: 16, color: colors.textSecondary },
   primaryButton: {
     minHeight: 48,
     backgroundColor: colors.primary,
@@ -573,13 +586,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
   footerButton: { minWidth: 140 },
-  primaryButtonText: { color: colors.white, fontSize: 16, fontWeight: '700' },
+  primaryButtonText: {
+    fontFamily: Fonts.bodySemiBold, color: colors.white, fontSize: 16 },
   secondaryButton: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44 },
-  secondaryButtonText: { fontSize: 15, fontWeight: '600', color: colors.primary },
+  secondaryButtonText: {
+    fontFamily: Fonts.bodySemiBold, fontSize: 15, color: colors.primary },
   ghostButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16 },
-  ghostButtonText: { fontSize: 15, fontWeight: '600', color: colors.primary },
+  ghostButtonText: {
+    fontFamily: Fonts.bodySemiBold, fontSize: 15, color: colors.primary },
   disabled: { opacity: 0.6 },
   success: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 16, backgroundColor: colors.surface2 },
-  successTitle: { fontSize: 22, fontWeight: '800', color: colors.textPrimary },
-  successText: { fontSize: 15, color: colors.textSecondary, textAlign: 'center' },
+  successTitle: {
+    fontFamily: Fonts.displayBold, fontSize: 22, color: colors.textPrimary },
+  successText: {
+    fontFamily: Fonts.bodyRegular, fontSize: 15, color: colors.textSecondary, textAlign: 'center' },
 });

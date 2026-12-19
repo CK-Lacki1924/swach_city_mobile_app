@@ -1,10 +1,22 @@
 {
   "new": {
     "title": "Report garbage",
-    "step1": { "label": "Location", "hint": "We'll use your GPS to pinpoint the spot." },
-    "step2": { "label": "Details", "hint": "Describe what you see." },
-    "step3": { "label": "Photos", "hint": "Add up to 3 photos." },
-    "step4": { "label": "Review", "hint": "Check and submit your report." },
+    "step1": {
+      "label": "Location",
+      "hint": "We'll use your GPS to pinpoint the spot."
+    },
+    "step2": {
+      "label": "Details",
+      "hint": "Describe what you see."
+    },
+    "step3": {
+      "label": "Photos",
+      "hint": "Add up to 3 photos."
+    },
+    "step4": {
+      "label": "Review",
+      "hint": "Check and submit your report."
+    },
     "fields": {
       "title": "Complaint title",
       "titlePlaceholder": "e.g. Garbage overflow near bus stand",
@@ -104,5 +116,69 @@
     "whatsappSent": "WhatsApp + SMS sent to worker.",
     "confirmSend": "Send notification to {{name}}?",
     "message": "🚨 New Complaint Assigned [Priority: {{priority}}]\n\nComplaint: {{title}}\nRaised by: {{citizen}}\nAddress: {{address}}\n📍 Maps: {{mapsLink}}\n\nPriority: {{priority}} — {{sla}}\nStatus: Assigned\n\n— Swach City Municipal System"
+  },
+  "wizard": {
+    "steps": {
+      "location": "Location",
+      "details": "Details",
+      "photos": "Photos",
+      "review": "Review"
+    },
+    "hints": {
+      "location": "We'll use your GPS to pinpoint the spot.",
+      "details": "Describe what you see.",
+      "photos": "Add up to 3 photos.",
+      "review": "Check and submit your report."
+    },
+    "detecting": "Detecting your location…",
+    "redetect": "Re-detect location",
+    "addressTyped": "Type the address or a nearby landmark",
+    "dragHint": "Drag the pin or tap the map to adjust the spot.",
+    "permissionDenied": "Location permission was denied. Tap the map to place the pin and type the address.",
+    "noFix": "Couldn't get a GPS fix. Tap the map to place the pin, or try Re-detect outdoors.",
+    "gpsFailed": "Couldn't get your GPS position. Tap the map to place the pin.",
+    "needPin": "Place the pin on the map (or allow location access).",
+    "needAddress": "Enter the address.",
+    "needTitle": "Enter a complaint title.",
+    "needDescription": "Describe the issue.",
+    "photoPermissionTitle": "Permission required",
+    "cameraPermission": "Allow camera access to add photos.",
+    "galleryPermission": "Allow photo access to add photos.",
+    "addPhoto": "Add photo",
+    "takePhoto": "Take photo",
+    "chooseGallery": "Choose from gallery",
+    "removePhoto": "Remove photo",
+    "photosHint": "Tap to add (max 3). Photos are optional but help the team find the spot.",
+    "noPhotos": "No photos",
+    "back": "Back",
+    "next": "Next",
+    "submit": "Submit report",
+    "uploading": "Uploading… {{percent}}%",
+    "submitFailed": "Failed to submit the report. Please try again.",
+    "viewReport": "View my report",
+    "another": "Report another"
+  },
+  "detailScreen": {
+    "back": "Back",
+    "openInMaps": "Open in Maps",
+    "raisedBy": "Raised by {{name}}",
+    "assignedTo": "Assigned to {{name}}",
+    "status": "Status",
+    "timeline": {
+      "pending": "Reported",
+      "assigned": "Assigned",
+      "in_progress": "In progress",
+      "resolved": "Resolved",
+      "reviewed": "Reviewed"
+    },
+    "startWork": "Start work",
+    "markResolved": "Mark resolved",
+    "loadFailed": "Could not load this complaint.",
+    "statusFailed": "Could not update the status.",
+    "needStar": "Tap a star to rate the cleanup.",
+    "reviewFailed": "Could not submit your review.",
+    "commentPlaceholder": "Tell us what you thought… (optional)",
+    "star_one": "{{count}} star",
+    "star_other": "{{count}} stars"
   }
 }

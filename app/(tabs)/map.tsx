@@ -4,6 +4,9 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import MapView, { Marker } from 'react-native-maps';
 import { api, extractErrorMessage } from '../../lib/api';
 import { colors } from '../../lib/colors';
+import { Fonts } from '../../theme';
+import { useTranslation } from 'react-i18next';
+import { priorityColor } from '../../components/ui';
 
 interface MapComplaint {
   id: string;
@@ -15,13 +18,6 @@ interface MapComplaint {
   status: string;
 }
 
-const PRIORITY_COLORS: Record<string, string> = {
-  critical: '#C0392B',
-  high: '#D35400',
-  medium: '#B7950B',
-  low: '#1E8449',
-};
-
 // Bengaluru
 const initialRegion = {
   latitude: 12.9716,
@@ -31,6 +27,7 @@ const initialRegion = {
 };
 
 export default function MapScreen() {
+  const { t } = useTranslation('common');
   const router = useRouter();
   const [complaints, setComplaints] = useState<MapComplaint[]>([]);
   const [loading, setLoading] = useState(true);
@@ -42,11 +39,11 @@ export default function MapScreen() {
       const res = await api.get('/dashboard/map');
       setComplaints(res.data.data);
     } catch (err) {
-      setError(extractErrorMessage(err, 'Failed to load map data.'));
+      setError(extractErrorMessage(err, t('errors.map')));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   // Reload whenever the tab is shown, so new reports appear
   useFocusEffect(
@@ -61,7 +58,7 @@ export default function MapScreen() {
         <MapView style={styles.map} initialRegion={initialRegion} />
         <View style={styles.loadingOverlay}>
           <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={styles.loadingText}>Loading map…</Text>
+          <Text style={styles.loadingText}>{t('loadingScreen.map')}</Text>
         </View>
       </View>
     );
@@ -76,19 +73,19 @@ export default function MapScreen() {
             coordinate={{ latitude: c.latitude, longitude: c.longitude }}
             title={c.title}
             description={c.address}
-            pinColor={PRIORITY_COLORS[c.priority] || colors.primary}
+            pinColor={priorityColor(c.priority)}
             onCalloutPress={() => router.push(`/complaint/${c.id}`)}
           />
         ))}
       </MapView>
 
       <View style={styles.legend}>
-        <Text style={styles.legendTitle}>Priority</Text>
+        <Text style={styles.legendTitle}>{t('map.legend')}</Text>
         <View style={styles.legendRow}>
           {['critical', 'high', 'medium', 'low'].map((p) => (
             <View key={p} style={styles.legendItem}>
-              <View style={[styles.legendDot, { backgroundColor: PRIORITY_COLORS[p] }]} />
-              <Text style={styles.legendLabel}>{p}</Text>
+              <View style={[styles.legendDot, { backgroundColor: priorityColor(p) }]} />
+              <Text style={styles.legendLabel}>{t(`priority.${p}`)}</Text>
             </View>
           ))}
         </View>
@@ -98,7 +95,7 @@ export default function MapScreen() {
         <View style={styles.errorBanner}>
           <Text style={styles.errorText}>{error}</Text>
           <TouchableOpacity style={styles.retryButton} onPress={fetchMap}>
-            <Text style={styles.retryText}>Retry</Text>
+            <Text style={styles.retryText}>{t('actions.retry')}</Text>
           </TouchableOpacity>
         </View>
       )}
@@ -125,6 +122,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   loadingText: {
+    fontFamily: Fonts.bodyRegular,
     marginTop: 12,
     fontSize: 15,
     color: colors.textSecondary,
@@ -144,8 +142,8 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   legendTitle: {
+    fontFamily: Fonts.bodySemiBold,
     fontSize: 13,
-    fontWeight: '700',
     color: colors.textSecondary,
     marginBottom: 8,
   },
@@ -164,8 +162,8 @@ const styles = StyleSheet.create({
     borderRadius: 5,
   },
   legendLabel: {
+    fontFamily: Fonts.bodySemiBold,
     fontSize: 12,
-    fontWeight: '600',
     color: colors.textPrimary,
   },
   errorBanner: {
@@ -189,6 +187,7 @@ const styles = StyleSheet.create({
     zIndex: 10,
   },
   errorText: {
+    fontFamily: Fonts.bodyRegular,
     fontSize: 13,
     color: colors.critical,
     flex: 1,
@@ -201,8 +200,8 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   retryText: {
+    fontFamily: Fonts.bodySemiBold,
     color: colors.white,
     fontSize: 12,
-    fontWeight: '600',
   },
 });

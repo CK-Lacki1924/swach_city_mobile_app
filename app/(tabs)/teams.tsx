@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { View, Text, StyleSheet, FlatList, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { Users, User, ShieldCheck, AlertCircle } from 'lucide-react-native';
 import { api, extractErrorMessage } from '../../lib/api';
 import { colors } from '../../lib/colors';
+import { Fonts } from '../../theme';
+import { useTranslation } from 'react-i18next';
 
 interface Team {
   id: string;
@@ -13,25 +15,26 @@ interface Team {
 }
 
 export default function TeamsScreen() {
+  const { t } = useTranslation('common');
   const [teams, setTeams] = useState<Team[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const fetchTeams = async () => {
+  const fetchTeams = useCallback(async () => {
     try {
       const res = await api.get('/teams');
       setTeams(res.data.data);
     } catch (err) {
-      setError(extractErrorMessage(err, 'Failed to load teams.'));
+      setError(extractErrorMessage(err, t('errors.teams')));
     } finally {
       setLoading(false);
     }
-  };
+  }, [t]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchTeams();
-  }, []);
+  }, [fetchTeams]);
 
   const renderItem = ({ item }: { item: Team }) => {
     return (
@@ -40,19 +43,19 @@ export default function TeamsScreen() {
           <Users size={26} color={colors.primary} />
           <View>
             <Text style={styles.teamTitle}>{item.name}</Text>
-            <Text style={styles.teamOfficer}>Officer: {item.officer.name}</Text>
+            <Text style={styles.teamOfficer}>{t('teamsScreen.officer', { name: item.officer?.name ?? '—' })}</Text>
           </View>
           <ShieldCheck size={26} color={colors.primary} />
         </View>
         <Text style={styles.teamPoints}>
-          {item.totalPoints} total points
+          {t('teamsScreen.totalPoints', { points: item.totalPoints })}
         </Text>
         <View style={styles.memberList}>
           {item.members.map((m) => (
             <View key={m.id} style={styles.memberRow}>
               <User size={16} color={colors.textMuted} />
               <Text style={styles.memberName}>{m.name}</Text>
-              <Text style={styles.memberPoints}>{m.points} pts</Text>
+              <Text style={styles.memberPoints}>{t('teamsScreen.memberPoints', { points: m.points })}</Text>
             </View>
           ))}
         </View>
@@ -69,8 +72,8 @@ export default function TeamsScreen() {
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
             <Users size={48} color={colors.textMuted} />
-            <Text style={styles.emptyTitle}>No teams yet</Text>
-            <Text style={styles.emptySubtitle}>Teams created by officers will appear here.</Text>
+            <Text style={styles.emptyTitle}>{t('teamsScreen.emptyTitle')}</Text>
+            <Text style={styles.emptySubtitle}>{t('teamsScreen.emptySubtitle')}</Text>
           </View>
         }
         contentContainerStyle={styles.listContent}
@@ -79,7 +82,7 @@ export default function TeamsScreen() {
       {loading && teams.length === 0 && (
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={styles.loadingText}>Loading teams…</Text>
+          <Text style={styles.loadingText}>{t('loadingScreen.teams')}</Text>
         </View>
       )}
 
@@ -88,7 +91,7 @@ export default function TeamsScreen() {
           <Text style={styles.errorTitle}>{error}</Text>
           <TouchableOpacity style={styles.retryButton} onPress={fetchTeams}>
             <AlertCircle size={18} color={colors.white} style={{ marginRight: 8 }} />
-            <Text style={styles.retryText}>Retry</Text>
+            <Text style={styles.retryText}>{t('actions.retry')}</Text>
           </TouchableOpacity>
         </View>
       )}
@@ -126,17 +129,18 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   teamTitle: {
+    fontFamily: Fonts.displayBold,
     fontSize: 17,
-    fontWeight: '700',
     color: colors.textPrimary,
   },
   teamOfficer: {
+    fontFamily: Fonts.bodyRegular,
     fontSize: 13,
     color: colors.textSecondary,
   },
   teamPoints: {
+    fontFamily: Fonts.bodySemiBold,
     fontSize: 14,
-    fontWeight: '600',
     color: colors.primary,
     marginBottom: 10,
   },
@@ -150,10 +154,12 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   memberName: {
+    fontFamily: Fonts.bodyRegular,
     fontSize: 14,
     color: colors.textPrimary,
   },
   memberPoints: {
+    fontFamily: Fonts.bodyRegular,
     fontSize: 13,
     color: colors.textMuted,
   },
@@ -163,6 +169,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   loadingText: {
+    fontFamily: Fonts.bodyRegular,
     marginTop: 12,
     fontSize: 15,
     color: colors.textSecondary,
@@ -174,8 +181,8 @@ const styles = StyleSheet.create({
     paddingVertical: 60,
   },
   errorTitle: {
+    fontFamily: Fonts.displaySemiBold,
     fontSize: 16,
-    fontWeight: '600',
     color: colors.critical,
     textAlign: 'center',
     marginBottom: 12,
@@ -190,7 +197,7 @@ const styles = StyleSheet.create({
   },
   retryText: {
     color: colors.white,
-    fontWeight: '600',
+    fontFamily: Fonts.bodySemiBold,
   },
   emptyContainer: {
     alignItems: 'center',
@@ -198,12 +205,13 @@ const styles = StyleSheet.create({
     paddingVertical: 80,
   },
   emptyTitle: {
+    fontFamily: Fonts.displayBold,
     fontSize: 18,
-    fontWeight: '700',
     color: colors.textPrimary,
     marginTop: 12,
   },
   emptySubtitle: {
+    fontFamily: Fonts.bodyRegular,
     fontSize: 14,
     color: colors.textSecondary,
   },

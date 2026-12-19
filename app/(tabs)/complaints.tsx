@@ -1,11 +1,14 @@
 import { useCallback, useState } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator, RefreshControl } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { MapPin, Clock, ShieldCheck } from 'lucide-react-native';
+import { Clock, ShieldCheck } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
 import { api, extractErrorMessage } from '../../lib/api';
 import { colors } from '../../lib/colors';
 import { useSession } from '../../lib/session';
 import ReportFab from '../../components/ReportFab';
+import { PriorityBadge, StatusChip, priorityColor } from '../../components/ui';
+import { Fonts } from '../../theme';
 
 interface Complaint {
   id: string;
@@ -18,26 +21,12 @@ interface Complaint {
   citizen?: { id: string; name: string; email: string };
 }
 
-const STATUS_STYLES: Record<string, { color: string; bg: string }> = {
-  pending: { color: '#B45309', bg: '#FDDECD' },
-  assigned: { color: '#2563EB', bg: '#DBEAFE' },
-  in_progress: { color: '#2563EB', bg: '#DBEAFE' },
-  resolved: { color: '#15803D', bg: '#DCFCE7' },
-  reviewed: { color: '#15803D', bg: '#DCFCE7' },
-};
-
-const PRIORITY_STYLES: Record<string, { color: string }> = {
-  critical: { color: '#DC2626' },
-  high: { color: '#EA580C' },
-  medium: { color: '#D97706' },
-  low: { color: '#15803D' },
-};
-
 const PAGE_SIZE = 20;
 
 export default function ComplaintsScreen() {
   const router = useRouter();
   const { user } = useSession();
+  const { t, i18n } = useTranslation('common');
   const [complaints, setComplaints] = useState<Complaint[]>([]);
   const [page, setPage] = useState(1);
   const [pages, setPages] = useState(1);
@@ -55,12 +44,12 @@ export default function ComplaintsScreen() {
       setPage(data.page);
       setPages(data.pages);
     } catch (err) {
-      setError(extractErrorMessage(err, 'Failed to load complaints.'));
+      setError(extractErrorMessage(err, t('errors.complaints')));
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }, []);
+  }, [t]);
 
   // Reload whenever the tab is shown again (e.g. after updating a complaint)
   useFocusEffect(
@@ -78,29 +67,27 @@ export default function ComplaintsScreen() {
     if (!loading && page < pages) fetchComplaints(page + 1);
   };
 
-  const renderItem = ({ item }: { item: Complaint }) => {
-    const statusStyle = STATUS_STYLES[item.status] || STATUS_STYLES.pending;
-    const priorityStyle = PRIORITY_STYLES[item.priority] || { color: colors.textMuted };
-    return (
-      <TouchableOpacity style={styles.complaintCard} onPress={() => router.push(`/complaint/${item.id}`)}>
-        <View style={styles.complaintHeader}>
-          <MapPin size={16} color={priorityStyle.color} />
-          <Text style={styles.complaintTitle}>{item.title}</Text>
-          <View style={[styles.priorityBadge, { backgroundColor: (priorityStyle.color as string) + '20' }]}>
-            <Text style={[styles.priorityText, { color: priorityStyle.color }]}>{item.priority}</Text>
-          </View>
-        </View>
-        <Text style={styles.complaintAddress}>{item.address}</Text>
-        <View style={styles.complaintMeta}>
-          <Clock size={14} color={colors.textMuted} />
-          <Text style={styles.complaintTime}>{new Date(item.createdAt).toLocaleDateString()}</Text>
-          <View style={[styles.statusBadge, { backgroundColor: statusStyle.bg }]}>
-            <Text style={[styles.statusText, { color: statusStyle.color }]}>{item.status}</Text>
-          </View>
-        </View>
-      </TouchableOpacity>
-    );
-  };
+  // Spec F4 ComplaintCard: priority accent bar, badges, address, title, time · citizen
+  const renderItem = ({ item }: { item: Complaint }) => (
+    <TouchableOpacity
+      style={[styles.complaintCard, { borderLeftColor: priorityColor(item.priority) }]}
+      onPress={() => router.push(`/complaint/${item.id}`)}
+    >
+      <View style={styles.complaintHeader}>
+        <PriorityBadge level={item.priority} />
+        <StatusChip status={item.status} />
+      </View>
+      <Text style={styles.complaintAddress}>{item.address}</Text>
+      <Text style={styles.complaintTitle}>{item.title}</Text>
+      <View style={styles.complaintMeta}>
+        <Clock size={14} color={colors.textMuted} />
+        <Text style={styles.complaintTime}>
+          {new Date(item.createdAt).toLocaleDateString(i18n.language)}
+          {item.citizen?.name ? ` · ${item.citizen.name}` : ''}
+        </Text>
+      </View>
+    </TouchableOpacity>
+  );
 
   return (
     <View style={styles.container}>
@@ -112,8 +99,8 @@ export default function ComplaintsScreen() {
           loading || error ? undefined : (
             <View style={styles.emptyContainer}>
               <ShieldCheck size={48} color={colors.textMuted} />
-              <Text style={styles.emptyTitle}>No complaints yet</Text>
-              <Text style={styles.emptySubtitle}>Reports will appear here.</Text>
+              <Text style={styles.emptyTitle}>{t('list.emptyTitle')}</Text>
+              <Text style={styles.emptySubtitle}>{t('list.emptySubtitle')}</Text>
             </View>
           )
         }
@@ -126,7 +113,7 @@ export default function ComplaintsScreen() {
       {loading && complaints.length === 0 && (
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={styles.loadingText}>Loading complaints…</Text>
+          <Text style={styles.loadingText}>{t('loadingScreen.complaints')}</Text>
         </View>
       )}
 
@@ -136,7 +123,7 @@ export default function ComplaintsScreen() {
         <View style={styles.errorContainer}>
           <Text style={styles.errorTitle}>{error}</Text>
           <TouchableOpacity style={styles.retryButton} onPress={() => { setLoading(true); fetchComplaints(1); }}>
-            <Text style={styles.retryText}>Retry</Text>
+            <Text style={styles.retryText}>{t('actions.retry')}</Text>
           </TouchableOpacity>
         </View>
       )}
@@ -154,71 +141,45 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingBottom: 90,
   },
+  // Spec F4: white card, 4px priority accent on the left, radius md, shadow sm
   complaintCard: {
     backgroundColor: colors.white,
-    borderRadius: 14,
-    padding: 16,
+    borderRadius: 10,
+    borderLeftWidth: 4,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
     marginBottom: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
+    gap: 6,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.08,
+    shadowRadius: 3,
     elevation: 2,
   },
   complaintHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: 8,
-  },
-  complaintTitle: {
-    flex: 1,
-    fontSize: 16,
-    fontWeight: '700',
-    color: colors.textPrimary,
-    marginLeft: 8,
-    marginRight: 8,
-  },
-  priorityBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
     alignItems: 'center',
   },
-  priorityText: {
-    fontSize: 11,
-    fontWeight: '700',
-    textTransform: 'uppercase',
-    letterSpacing: 0.4,
-  },
   complaintAddress: {
-    fontSize: 13,
+    fontFamily: Fonts.bodySemiBold,
+    fontSize: 15,
+    color: colors.textPrimary,
+  },
+  complaintTitle: {
+    fontFamily: Fonts.bodyRegular,
+    fontSize: 14,
     color: colors.textSecondary,
-    marginBottom: 10,
   },
   complaintMeta: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
   },
   complaintTime: {
+    fontFamily: Fonts.bodyRegular,
     fontSize: 12,
     color: colors.textMuted,
     marginLeft: 6,
-    marginRight: 12,
-  },
-  statusBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
-  },
-  statusText: {
-    fontSize: 11,
-    fontWeight: '700',
-    textTransform: 'uppercase',
-    letterSpacing: 0.4,
   },
   loadingContainer: {
     paddingVertical: 40,
@@ -226,6 +187,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   loadingText: {
+    fontFamily: Fonts.bodyRegular,
     marginTop: 12,
     fontSize: 15,
     color: colors.textSecondary,
@@ -237,8 +199,8 @@ const styles = StyleSheet.create({
     paddingVertical: 60,
   },
   errorTitle: {
+    fontFamily: Fonts.displaySemiBold,
     fontSize: 16,
-    fontWeight: '600',
     color: colors.critical,
     textAlign: 'center',
     marginBottom: 12,
@@ -251,7 +213,7 @@ const styles = StyleSheet.create({
   },
   retryText: {
     color: colors.white,
-    fontWeight: '600',
+    fontFamily: Fonts.bodySemiBold,
   },
   emptyContainer: {
     alignItems: 'center',
@@ -259,12 +221,13 @@ const styles = StyleSheet.create({
     paddingVertical: 80,
   },
   emptyTitle: {
+    fontFamily: Fonts.displayBold,
     fontSize: 18,
-    fontWeight: '700',
     color: colors.textPrimary,
     marginTop: 12,
   },
   emptySubtitle: {
+    fontFamily: Fonts.bodyRegular,
     fontSize: 14,
     color: colors.textSecondary,
   },
