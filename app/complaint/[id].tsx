@@ -17,6 +17,7 @@ import { api, assetUrl, extractErrorMessage } from '../../lib/api';
 import { colors } from '../../lib/colors';
 import { Fonts } from '../../theme';
 import { useTranslation } from 'react-i18next';
+import { dateLocale } from '../../lib/i18n';
 import { PriorityBadge, StatusChip, priorityColor } from '../../components/ui';
 import { useSession } from '../../lib/session';
 
@@ -250,7 +251,7 @@ export default function ComplaintDetailScreen() {
                 </View>
                 <View style={styles.stepBody}>
                   <Text style={[styles.stepLabel, !done && styles.muted]}>{t(`detailScreen.timeline.${step}`)}</Text>
-                  {done && stepTime[step] ? <Text style={styles.stepTime}>{formatDate(stepTime[step], i18n.language)}</Text> : null}
+                  {done && stepTime[step] ? <Text style={styles.stepTime}>{formatDate(stepTime[step], dateLocale(i18n.language))}</Text> : null}
                 </View>
               </View>
             );

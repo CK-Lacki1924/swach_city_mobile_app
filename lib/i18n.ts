@@ -28,6 +28,10 @@ const resources = {
 
 export const LANGUAGES = ['en', 'hi', 'kn'] as const;
 export type Language = (typeof LANGUAGES)[number];
+
+// Locale for dates and numbers: the app is for Indian cities, so English uses en-IN
+// (18/12/2026, not the US 12/18/2026)
+export const dateLocale = (language: string) => `${language.split('-')[0]}-IN`;
 const LANGUAGE_KEY = 'app_language';
 
 const isSupported = (code: string | null | undefined): code is Language =>

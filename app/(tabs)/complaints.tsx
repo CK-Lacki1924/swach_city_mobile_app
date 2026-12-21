@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator, 
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Clock, ShieldCheck } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
+import { dateLocale } from '../../lib/i18n';
 import { api, extractErrorMessage } from '../../lib/api';
 import { colors } from '../../lib/colors';
 import { useSession } from '../../lib/session';
@@ -82,7 +83,7 @@ export default function ComplaintsScreen() {
       <View style={styles.complaintMeta}>
         <Clock size={14} color={colors.textMuted} />
         <Text style={styles.complaintTime}>
-          {new Date(item.createdAt).toLocaleDateString(i18n.language)}
+          {new Date(item.createdAt).toLocaleDateString(dateLocale(i18n.language))}
           {item.citizen?.name ? ` · ${item.citizen.name}` : ''}
         </Text>
       </View>
@@ -191,6 +192,8 @@ const styles = StyleSheet.create({
     marginTop: 12,
     fontSize: 15,
     color: colors.textSecondary,
+    alignSelf: 'stretch',
+    textAlign: 'center',
   },
   errorContainer: {
     alignItems: 'center',
@@ -202,8 +205,9 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.displaySemiBold,
     fontSize: 16,
     color: colors.critical,
-    textAlign: 'center',
     marginBottom: 12,
+    alignSelf: 'stretch',
+    textAlign: 'center',
   },
   retryButton: {
     backgroundColor: colors.primary,
@@ -225,6 +229,8 @@ const styles = StyleSheet.create({
     fontSize: 18,
     color: colors.textPrimary,
     marginTop: 12,
+    alignSelf: 'stretch',
+    textAlign: 'center',
   },
   emptySubtitle: {
     fontFamily: Fonts.bodyRegular,

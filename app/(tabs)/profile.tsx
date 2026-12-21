@@ -125,7 +125,7 @@ export default function ProfileScreen() {
           value={tc(`language.${(LANGUAGES as readonly string[]).includes(i18n.language) ? i18n.language : 'en'}`)}
           onPress={() => setLanguageOpen(true)}
         />
-        <SettingsRow icon={<Trophy size={20} color={Colors.textSecondary} />} label={t('teams')} onPress={() => router.push('/teams')} />
+        <SettingsRow icon={<Trophy size={20} color={Colors.textSecondary} />} label={t('teams')} onPress={() => router.navigate('/teams')} />
         <SettingsRow
           icon={<Info size={20} color={Colors.textSecondary} />}
           label={t('about')}

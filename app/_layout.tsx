@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, View, Text, StyleSheet } from 'react-native';
-import { Slot, useRouter } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import Constants from 'expo-constants';
 import { useFonts } from 'expo-font';
 // Import each weight from its own path: the packages' main entry bundles every weight (~10 MB)
@@ -11,6 +11,7 @@ import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
 import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
 import { useTranslation } from 'react-i18next';
 import { getToken } from '../lib/auth';
+import { greenHeader } from '../components/HeaderTitle';
 // Registers the sign-out-on-401 handler used by lib/api
 import '../lib/session';
 // Initialises translations before any screen renders
@@ -39,7 +40,7 @@ export default function RootLayout() {
     return () => clearTimeout(timer);
   }, []);
 
-  // <Slot /> is always rendered so the navigator is mounted before we redirect;
+  // The navigator is always rendered so it is mounted before we redirect;
   // the splash is drawn on top of it while the stored token is checked.
   useEffect(() => {
     let mounted = true;
@@ -63,7 +64,12 @@ export default function RootLayout() {
 
   return (
     <View style={styles.root}>
-      <Slot />
+      {/* Tabs, sign-in and complaint detail draw their own headers; Report and Teams open
+          on top of the tabs with the green header and a back arrow */}
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="report" options={{ headerShown: true, ...greenHeader, title: t('nav.report') }} />
+        <Stack.Screen name="teams" options={{ headerShown: true, ...greenHeader, title: t('nav.teams') }} />
+      </Stack>
       {!ready && (
         <View style={styles.splash}>
           <Image source={logo} style={styles.logo} resizeMode="contain" accessibilityIgnoresInvertColors />

@@ -18,9 +18,9 @@ import * as Location from 'expo-location';
 import MapView, { Marker, MapPressEvent, MarkerDragStartEndEvent } from 'react-native-maps';
 import { useRouter } from 'expo-router';
 import { Camera, CheckCircle, Crosshair, Plus, X } from 'lucide-react-native';
-import { api, extractErrorMessage } from '../../lib/api';
-import { colors } from '../../lib/colors';
-import { Colors, Fonts } from '../../theme';
+import { api, extractErrorMessage } from '../lib/api';
+import { colors } from '../lib/colors';
+import { Colors, Fonts } from '../theme';
 import { useTranslation } from 'react-i18next';
 
 type Priority = 'critical' | 'high' | 'medium' | 'low';

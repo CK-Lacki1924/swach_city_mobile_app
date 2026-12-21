@@ -3,12 +3,16 @@ import axios, { AxiosError } from 'axios';
 import { getToken } from './auth';
 
 // Base URL for the backend API.
-// Read from app.json extra.apiUrl so it works on emulator/device/web without code changes.
-//   - app.json extra.apiUrl is "http://192.168.1.8:3000/api" (PC's LAN IP, for physical devices)
-//   - Android emulator: set extra.apiUrl to "http://10.0.2.2:3000/api"
+//   - Development (Expo Go): the backend runs on the same PC as the dev server, so use the
+//     dev server's host — this follows the PC's LAN IP, and over USB (`adb reverse` for
+//     ports 8081 and 3000) it is 127.0.0.1.
+//   - Release builds: app.json extra.apiUrl.
 //   - Fallback for local/web: http://localhost:3000/api
 const expoExtra = (Constants.expoConfig?.extra as { apiUrl?: string } | undefined) ?? {};
-export const API_BASE = expoExtra.apiUrl ?? 'http://localhost:3000/api';
+const devHost = __DEV__ ? Constants.expoConfig?.hostUri?.split(':')[0] : undefined;
+export const API_BASE = devHost
+  ? `http://${devHost}:3000/api`
+  : (expoExtra.apiUrl ?? 'http://localhost:3000/api');
 
 export const api = axios.create({ baseURL: API_BASE });
 

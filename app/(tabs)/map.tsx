@@ -126,6 +126,8 @@ const styles = StyleSheet.create({
     marginTop: 12,
     fontSize: 15,
     color: colors.textSecondary,
+    alignSelf: 'stretch',
+    textAlign: 'center',
   },
   legend: {
     position: 'absolute',

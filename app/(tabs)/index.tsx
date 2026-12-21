@@ -141,15 +141,15 @@ export default function DashboardScreen() {
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>{t('home.quickActions')}</Text>
         <View style={styles.actions}>
-          <TouchableOpacity style={styles.actionCard} onPress={() => router.push('/map')}>
+          <TouchableOpacity style={styles.actionCard} onPress={() => router.navigate('/map')}>
             <MapPin size={24} color={colors.primary} />
             <Text style={styles.actionLabel}>{t('home.viewMap')}</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.actionCard} onPress={() => router.push('/complaints')}>
+          <TouchableOpacity style={styles.actionCard} onPress={() => router.navigate('/complaints')}>
             <FileText size={24} color={colors.primary} />
             <Text style={styles.actionLabel}>{isCitizen ? t('home.myComplaints') : t('home.complaints')}</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.actionCard} onPress={() => router.push('/teams')}>
+          <TouchableOpacity style={styles.actionCard} onPress={() => router.navigate('/teams')}>
             <Users size={24} color={colors.primary} />
             <Text style={styles.actionLabel}>{t('home.teams')}</Text>
           </TouchableOpacity>
@@ -209,6 +209,8 @@ const styles = StyleSheet.create({
     marginTop: 12,
     fontSize: 15,
     color: colors.textSecondary,
+    alignSelf: 'stretch',
+    textAlign: 'center',
   },
   errorContainer: {
     flex: 1,
@@ -222,13 +224,16 @@ const styles = StyleSheet.create({
     fontSize: 18,
     color: colors.textPrimary,
     marginBottom: 8,
+    alignSelf: 'stretch',
+    textAlign: 'center',
   },
   errorMessage: {
     fontFamily: Fonts.bodyRegular,
     fontSize: 14,
     color: colors.textSecondary,
-    textAlign: 'center',
     marginBottom: 20,
+    alignSelf: 'stretch',
+    textAlign: 'center',
   },
   retryButton: {
     backgroundColor: colors.primary,

@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { View, Text, StyleSheet, FlatList, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { Users, User, ShieldCheck, AlertCircle } from 'lucide-react-native';
-import { api, extractErrorMessage } from '../../lib/api';
-import { colors } from '../../lib/colors';
-import { Fonts } from '../../theme';
+import { api, extractErrorMessage } from '../lib/api';
+import { colors } from '../lib/colors';
+import { Fonts } from '../theme';
 import { useTranslation } from 'react-i18next';
 
 interface Team {
@@ -173,6 +173,8 @@ const styles = StyleSheet.create({
     marginTop: 12,
     fontSize: 15,
     color: colors.textSecondary,
+    alignSelf: 'stretch',
+    textAlign: 'center',
   },
   errorContainer: {
     alignItems: 'center',
@@ -184,8 +186,9 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.displaySemiBold,
     fontSize: 16,
     color: colors.critical,
-    textAlign: 'center',
     marginBottom: 12,
+    alignSelf: 'stretch',
+    textAlign: 'center',
   },
   retryButton: {
     flexDirection: 'row',
@@ -209,6 +212,8 @@ const styles = StyleSheet.create({
     fontSize: 18,
     color: colors.textPrimary,
     marginTop: 12,
+    alignSelf: 'stretch',
+    textAlign: 'center',
   },
   emptySubtitle: {
     fontFamily: Fonts.bodyRegular,
