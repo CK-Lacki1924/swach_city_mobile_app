@@ -17,7 +17,5 @@
   "logoutConfirm": "Are you sure you want to log out?",
   "chooseLanguage": "Choose language",
   "languageNote": "Any text not yet translated appears in English.",
-  "showIntro": "Play intro when the app opens",
-  "photoCredits": "Photo credits",
-  "photoCreditsIntro": "Photos from Wikimedia Commons:"
+  "showIntro": "Play intro when the app opens"
 }

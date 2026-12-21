@@ -3,12 +3,11 @@ import { Alert, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Switch
 import { useFocusEffect, useRouter } from 'expo-router';
 import Constants from 'expo-constants';
 import { useTranslation } from 'react-i18next';
-import { ChevronRight, Globe, Info, Trophy, Check, LogOut, Clapperboard, Image as ImageIcon, ShieldAlert } from 'lucide-react-native';
+import { ChevronRight, Globe, Info, Trophy, Check, LogOut, Clapperboard, ShieldAlert } from 'lucide-react-native';
 import { api } from '../../lib/api';
 import { signOut, useSession } from '../../lib/session';
 import i18n, { LANGUAGES, setLanguage, type Language } from '../../lib/i18n';
 import { getShowIntro, setShowIntro } from '../../lib/intro';
-import { PHOTO_CREDITS } from '../../lib/photoCredits';
 import { Colors, Typography, Spacing, BorderRadius, Shadows, Fonts } from '../../theme';
 
 interface Me {
@@ -157,16 +156,6 @@ export default function ProfileScreen() {
           />
         )}
         <SettingsRow icon={<Trophy size={20} color={Colors.textSecondary} />} label={t('teams')} onPress={() => router.navigate('/teams')} />
-        <SettingsRow
-          icon={<ImageIcon size={20} color={Colors.textSecondary} />}
-          label={t('photoCredits')}
-          onPress={() =>
-            Alert.alert(
-              t('photoCredits'),
-              [t('photoCreditsIntro'), ...PHOTO_CREDITS.map((c) => `• ${c.what} — ${c.author} (${c.license})`)].join('\n\n'),
-            )
-          }
-        />
         <SettingsRow
           icon={<Info size={20} color={Colors.textSecondary} />}
           label={t('about')}
