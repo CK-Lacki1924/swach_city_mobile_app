@@ -1,12 +1,12 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
-import MapView, { Marker } from 'react-native-maps';
 import { api, extractErrorMessage } from '../../lib/api';
 import { colors } from '../../lib/colors';
 import { Fonts } from '../../theme';
 import { useTranslation } from 'react-i18next';
 import { priorityColor } from '../../components/ui';
+import OsmMap from '../../components/OsmMap';
 
 interface MapComplaint {
   id: string;
@@ -19,15 +19,11 @@ interface MapComplaint {
 }
 
 // Bengaluru
-const initialRegion = {
-  latitude: 12.9716,
-  longitude: 77.5946,
-  latitudeDelta: 0.15,
-  longitudeDelta: 0.15,
-};
+const CITY_CENTRE = { latitude: 12.9716, longitude: 77.5946 };
 
 export default function MapScreen() {
   const { t } = useTranslation('common');
+  const { t: tComplaints } = useTranslation('complaints');
   const router = useRouter();
   const [complaints, setComplaints] = useState<MapComplaint[]>([]);
   const [loading, setLoading] = useState(true);
@@ -52,32 +48,27 @@ export default function MapScreen() {
     }, [fetchMap])
   );
 
-  if (loading) {
-    return (
-      <View style={styles.container}>
-        <MapView style={styles.map} initialRegion={initialRegion} />
+  const markers = useMemo(
+    () => complaints.map((c) => ({ ...c, color: priorityColor(c.priority), subtitle: c.address })),
+    [complaints]
+  );
+
+  return (
+    <View style={styles.container}>
+      <OsmMap
+        style={styles.map}
+        center={CITY_CENTRE}
+        zoom={12}
+        markers={markers}
+        openLabel={tComplaints('map.viewDetails')}
+        onOpenMarker={(id) => router.push(`/complaint/${id}`)}
+      />
+      {loading && (
         <View style={styles.loadingOverlay}>
           <ActivityIndicator size="large" color={colors.primary} />
           <Text style={styles.loadingText}>{t('loadingScreen.map')}</Text>
         </View>
-      </View>
-    );
-  }
-
-  return (
-    <View style={styles.container}>
-      <MapView style={styles.map} initialRegion={initialRegion}>
-        {complaints.map((c) => (
-          <Marker
-            key={c.id}
-            coordinate={{ latitude: c.latitude, longitude: c.longitude }}
-            title={c.title}
-            description={c.address}
-            pinColor={priorityColor(c.priority)}
-            onCalloutPress={() => router.push(`/complaint/${c.id}`)}
-          />
-        ))}
-      </MapView>
+      )}
 
       <View style={styles.legend}>
         <Text style={styles.legendTitle}>{t('map.legend')}</Text>

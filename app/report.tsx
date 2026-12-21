@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -15,13 +15,13 @@ import {
 import * as ImagePicker from 'expo-image-picker';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as Location from 'expo-location';
-import MapView, { Marker, MapPressEvent, MarkerDragStartEndEvent } from 'react-native-maps';
 import { useRouter } from 'expo-router';
 import { Camera, CheckCircle, Crosshair, Plus, X } from 'lucide-react-native';
 import { api, extractErrorMessage } from '../lib/api';
 import { colors } from '../lib/colors';
 import { Colors, Fonts } from '../theme';
 import { useTranslation } from 'react-i18next';
+import OsmMap from '../components/OsmMap';
 
 type Priority = 'critical' | 'high' | 'medium' | 'low';
 interface Coords { latitude: number; longitude: number }
@@ -101,7 +101,6 @@ export default function ReportScreen() {
   const router = useRouter();
   const { t } = useTranslation('complaints');
   const { t: tc } = useTranslation('common');
-  const mapRef = useRef<MapView>(null);
   const [step, setStep] = useState(0);
   const [form, setForm] = useState(emptyForm);
   const [coords, setCoords] = useState<Coords | null>(null);
@@ -118,7 +117,6 @@ export default function ReportScreen() {
   // from reverse geocoding in the background (a network call that can be slow or fail).
   const placePin = useCallback((next: Coords) => {
     setCoords(next);
-    mapRef.current?.animateToRegion({ ...next, latitudeDelta: 0.005, longitudeDelta: 0.005 }, 300);
     setLookingUpAddress(true);
     withTimeout(Location.reverseGeocodeAsync(next), GEOCODE_TIMEOUT_MS)
       .then((results) => {
@@ -282,21 +280,7 @@ export default function ReportScreen() {
         {step === 0 && (
           <View style={styles.card}>
             <View style={styles.mapWrap}>
-              <MapView
-                ref={mapRef}
-                style={styles.map}
-                initialRegion={{ ...(coords ?? BENGALURU), latitudeDelta: 0.05, longitudeDelta: 0.05 }}
-                onPress={(e: MapPressEvent) => placePin(e.nativeEvent.coordinate)}
-              >
-                {coords && (
-                  <Marker
-                    coordinate={coords}
-                    draggable
-                    pinColor={colors.primary}
-                    onDragEnd={(e: MarkerDragStartEndEvent) => placePin(e.nativeEvent.coordinate)}
-                  />
-                )}
-              </MapView>
+              <OsmMap style={styles.map} center={coords ?? BENGALURU} zoom={13} pin={coords} onPinChange={placePin} />
               {locating && !coords && (
                 <View style={styles.mapOverlay}>
                   <ActivityIndicator color={colors.primary} />
