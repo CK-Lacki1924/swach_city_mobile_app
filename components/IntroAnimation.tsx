@@ -8,15 +8,18 @@ import { Trash, TrashKind } from './illustrations/Neighbourhood';
 import { useSwing } from './illustrations/motion';
 import { Fonts, Spacing, BorderRadius } from '../theme';
 
-// E-01 launch (≈ 3.6 s), built around the logo:
+// E-01 launch (about 6 s), built around the logo:
 //  1. Litter lies scattered on a deep green screen; it is swept in a spiral into the centre.
 //  2. It bursts into the white Swach City tile (spring).
 //  3. The emblem builds itself: the ring draws, the buildings rise one by one, the leaf sweeps in.
 //  4. "Swach" slides up, "City" pops in lime; a shine crosses the tile, ripples and sparkles.
 //  5. The tagline rises in; the whole launch fades into the app.
 export const LAUNCH_BG = '#1B6B3A'; // same as the native splash (app.json), so the hand-over is seamless
-const TOTAL_MS = 3600;
-const FADE_MS = 380;
+// About 6 s: the build is unhurried and the finished logo + tagline stay on screen for ~2 s
+const TOTAL_MS = 6200;
+const FADE_MS = 500;
+const FINALE_AT = 2650; // shine, sparkles and tagline start
+const SHINE_MS = 900;
 
 const native = (value: Animated.Value, toValue: number, duration: number, easing = Easing.inOut(Easing.quad)) =>
   Animated.timing(value, { toValue, duration, easing, useNativeDriver: true });
@@ -67,19 +70,19 @@ function Scene({ w: W, h: H, onDone }: { w: number; h: number; onDone: () => voi
 
   useEffect(() => {
     const anim = Animated.sequence([
-      Animated.delay(250),
-      native(v.sweep, 1, 650, Easing.in(Easing.cubic)),
+      Animated.delay(300),
+      native(v.sweep, 1, 800, Easing.in(Easing.cubic)),
       Animated.spring(v.tile, { toValue: 1, friction: 5, tension: 70, useNativeDriver: true }),
     ]);
     // The build starts while the tile is still springing open
     const build = Animated.sequence([
-      Animated.delay(1050),
-      Animated.timing(v.build, { toValue: 1, duration: 1250, easing: Easing.linear, useNativeDriver: false }),
+      Animated.delay(1250),
+      Animated.timing(v.build, { toValue: 1, duration: 1600, easing: Easing.linear, useNativeDriver: false }),
     ]);
     const finale = Animated.sequence([
-      Animated.delay(2150),
-      Animated.parallel([native(v.shine, 1, 700), native(v.tagline, 1, 500, Easing.out(Easing.cubic))]),
-      Animated.delay(TOTAL_MS - 2150 - 700 - FADE_MS),
+      Animated.delay(FINALE_AT),
+      Animated.parallel([native(v.shine, 1, SHINE_MS), native(v.tagline, 1, 650, Easing.out(Easing.cubic))]),
+      Animated.delay(TOTAL_MS - FINALE_AT - SHINE_MS - FADE_MS),
       native(v.out, 1, FADE_MS),
     ]);
     anim.start();
@@ -431,7 +434,7 @@ function Building({ w, h, f }: { w: number; h: number; f: number }) {
 }
 
 function Sparkle({ cx, cy, size, shine, delay }: { cx: number; cy: number; size: number; shine: Animated.Value; delay: number }) {
-  const twinkle = useSwing(800 + size * 25, { delay: 2200 + delay * 1500 });
+  const twinkle = useSwing(800 + size * 25, { delay: FINALE_AT + delay * 1500 });
   const shown = shine.interpolate({ inputRange: [0, 0.2 + delay, 0.5 + delay], outputRange: [0, 0, 1], extrapolate: 'clamp' });
   return (
     <Animated.View

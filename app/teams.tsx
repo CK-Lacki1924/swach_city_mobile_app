@@ -43,7 +43,7 @@ export default function TeamsScreen() {
           <Users size={26} color={colors.primary} />
           <View>
             <Text style={styles.teamTitle}>{item.name}</Text>
-            <Text style={styles.teamOfficer}>{t('teamsScreen.officer', { name: item.officer?.name ?? '—' })}</Text>
+            <Text style={styles.teamOfficer}>{t('teamsScreen.officer', { name: item.officer?.name ?? '-' })}</Text>
           </View>
           <ShieldCheck size={26} color={colors.primary} />
         </View>

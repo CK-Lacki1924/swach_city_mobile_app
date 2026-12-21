@@ -3,11 +3,11 @@
   "myReports": "My violation reports",
   "cta": {
     "title": "Report a rule-breaker",
-    "text": "Saw someone dumping or burning garbage? Report it — earn points when an officer confirms it."
+    "text": "Saw someone dumping or burning garbage? Report it and earn points when an officer confirms it."
   },
   "safety": {
     "title": "Stay safe",
-    "text": "Don't confront or argue with anyone. Photograph the garbage, the act or the vehicle number plate — not people's faces."
+    "text": "Don't confront or argue with anyone. Photograph the garbage, the act or the vehicle number plate, not people's faces."
   },
   "photos": {
     "title": "1. Evidence photos",
@@ -43,7 +43,7 @@
       "business": "Shop or business name, and street",
       "property": "House number and street"
     },
-    "unknownHint": "That's fine — the photos and the place are enough for an officer to check."
+    "unknownHint": "That's fine. The photos and the place are enough for an officer to check."
   },
   "location": {
     "title": "4. Where did it happen?",
@@ -61,7 +61,7 @@
   "need": {
     "photo": "Add at least one photo as evidence.",
     "offence": "Choose what rule was broken.",
-    "offender": "Choose who did it — or \"Don't know\".",
+    "offender": "Choose who did it, or \"Don't know\".",
     "detail": {
       "vehicle": "Enter the vehicle number.",
       "business": "Enter the shop or business name.",
@@ -86,13 +86,13 @@
   "list": {
     "points_one": "{{count}} point earned",
     "points_other": "{{count}} points earned",
-    "summary": "{{reports}} reports · {{confirmed}} confirmed",
+    "summary_one": "{{count}} report · {{confirmed}} confirmed",
+    "summary_other": "{{count}} reports · {{confirmed}} confirmed",
     "empty": "No reports yet. Spot someone breaking the rules? Report it safely.",
     "fine": {
       "issued": "Fine of {{amount}} issued",
       "paid": "Fine of {{amount}} paid",
-      "waived": "Fine waived",
-      "none": ""
+      "waived": "Fine waived"
     },
     "reason": "Reason: {{reason}}"
   }

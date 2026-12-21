@@ -137,6 +137,7 @@ export default function DashboardScreen() {
       {/* E-04: report someone breaking garbage rules (the green "+ Report" button is for problems) */}
       {isCitizen && (
         <TouchableOpacity testID="home-report-violation" style={styles.violationCard} onPress={() => router.push('/violation')} activeOpacity={0.85}>
+          <TilePattern variant="alert" color={Colors.high} corner="midRight" band />
           <View style={styles.violationIcon}>
             <ShieldAlert size={22} color={Colors.high} />
           </View>
@@ -392,6 +393,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: '#F5CBA7',
+    overflow: 'hidden',
   },
   violationIcon: {
     width: 42,

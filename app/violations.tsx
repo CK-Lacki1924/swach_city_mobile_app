@@ -77,7 +77,7 @@ export default function MyViolationsScreen() {
             <Trophy size={28} color="#FFFFFF" />
             <View style={styles.flex}>
               <Text style={styles.summaryPoints}>{t('list.points', { count: points })}</Text>
-              <Text style={styles.summaryText}>{t('list.summary', { reports: items.length, confirmed })}</Text>
+              <Text style={styles.summaryText}>{t('list.summary', { count: items.length, confirmed })}</Text>
             </View>
           </View>
           <TouchableOpacity testID="violations-new" style={styles.newButton} onPress={() => router.push('/violation')}>
@@ -107,7 +107,7 @@ export default function MyViolationsScreen() {
                 </View>
                 {v.status === 'confirmed' && v.rewardPoints ? <Text style={styles.earned}>+{v.rewardPoints}</Text> : null}
               </View>
-              {v.status === 'confirmed' && v.fineAmount ? (
+              {v.status === 'confirmed' && v.fineStatus !== 'none' && v.fineAmount ? (
                 <Text style={styles.meta}>{t(`list.fine.${v.fineStatus}`, { amount: rupees(v.fineAmount) })}</Text>
               ) : null}
               {v.status === 'rejected' && v.reviewNote ? (

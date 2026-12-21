@@ -47,8 +47,12 @@ const styles = StyleSheet.create({
     borderTopWidth: 0,
     ...Shadows.lg,
   },
+  // Full width of the tab button: MIUI sometimes measures the word too narrow and cuts the last
+  // letter ("Hom", "Profil") when the label is sized to its text
   tabLabel: {
     fontFamily: Fonts.bodyMedium,
     fontSize: 12,
+    alignSelf: 'stretch',
+    textAlign: 'center',
   },
 });

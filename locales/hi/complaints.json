@@ -86,7 +86,7 @@
     "chooseWorker": "कर्मचारी चुनें…",
     "assigned": "{{name}} को सौंपी गई",
     "assignLocked": "केवल लंबित या सौंपी गई शिकायतें (फिर से) सौंपी जा सकती हैं।",
-    "noWorkers": "अभी कोई कर्मचारी नहीं — टीम पेज पर जोड़ें।",
+    "noWorkers": "अभी कोई कर्मचारी नहीं। टीम पेज पर जोड़ें।",
     "priorityChanged": "प्राथमिकता बदल दी गई",
     "award": "{{team}} को {{points}} अंक दें",
     "awarded": "{{team}} को {{points}} अंक दिए गए",
@@ -115,7 +115,7 @@
   "notify": {
     "whatsappSent": "कर्मचारी को WhatsApp + SMS भेज दिया गया।",
     "confirmSend": "{{name}} को सूचना भेजें?",
-    "message": "🚨 नई शिकायत सौंपी गई [प्राथमिकता: {{priority}}]\n\nशिकायत: {{title}}\nदर्ज करने वाले: {{citizen}}\nपता: {{address}}\n📍 नक्शा: {{mapsLink}}\n\nप्राथमिकता: {{priority}} — {{sla}}\nस्थिति: सौंपी गई\n\n— Swach City नगर निगम प्रणाली"
+    "message": "🚨 नई शिकायत सौंपी गई [प्राथमिकता: {{priority}}]\n\nशिकायत: {{title}}\nदर्ज करने वाले: {{citizen}}\nपता: {{address}}\n📍 नक्शा: {{mapsLink}}\n\nप्राथमिकता: {{priority}} ({{sla}})\nस्थिति: सौंपी गई\n\nSwach City नगर निगम प्रणाली"
   },
   "wizard": {
     "steps": {

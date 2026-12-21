@@ -227,7 +227,7 @@ export default function ComplaintDetailScreen() {
         <View style={styles.section}>
           <View style={styles.row}>
             <User size={18} color={colors.textMuted} />
-            <Text style={styles.rowText}>{t('detailScreen.raisedBy', { name: complaint.citizen?.name ?? '—' })}</Text>
+            <Text style={styles.rowText}>{t('detailScreen.raisedBy', { name: complaint.citizen?.name ?? '-' })}</Text>
           </View>
           <View style={styles.row}>
             <User size={18} color={colors.textMuted} />

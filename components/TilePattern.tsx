@@ -5,7 +5,7 @@ import Svg, { Circle, Defs, G, LinearGradient, Path, Rect, Stop } from 'react-na
 // Purely decorative (pointerEvents none, hidden from screen readers). Put it first inside a tile
 // that has overflow: 'hidden'.
 
-export type TileVariant = 'reports' | 'pending' | 'resolved' | 'rate' | 'summary' | 'map' | 'list' | 'teams';
+export type TileVariant = 'reports' | 'pending' | 'resolved' | 'rate' | 'summary' | 'map' | 'list' | 'teams' | 'alert';
 
 const MOTIF = 120; // motif box, drawn at a corner of the tile
 
@@ -75,6 +75,20 @@ function Motif({ variant, color }: { variant: TileVariant; color: string }) {
           ))}
         </G>
       );
+    case 'alert': // camera catching the act: flash burst, camera, a dropped bag
+      return (
+        <G opacity={0.2}>
+          <G stroke={color} strokeWidth={3} strokeLinecap="round">
+            <Path d="M40 30l-8-10M58 24V10M76 30l8-10M28 46H14" />
+          </G>
+          <Rect x={30} y={44} width={68} height={48} rx={10} fill={color} fillOpacity={0.35} stroke={color} strokeWidth={3} />
+          <Path d="M46 44l6-10h24l6 10" fill={color} fillOpacity={0.35} stroke={color} strokeWidth={3} strokeLinejoin="round" />
+          <Circle cx={64} cy={68} r={15} fill="none" stroke={color} strokeWidth={4} />
+          <Circle cx={64} cy={68} r={6} fill={color} />
+          <Path d="M100 118c-4-12 2-22 10-22s14 10 10 22z" fill={color} fillOpacity={0.5} />
+          <Path d="M106 96l4-6 4 6" stroke={color} strokeWidth={2.5} fill="none" strokeLinecap="round" />
+        </G>
+      );
     case 'teams': // overlapping people circles
       return (
         <G opacity={0.14} fill={color}>
@@ -87,14 +101,27 @@ function Motif({ variant, color }: { variant: TileVariant; color: string }) {
   }
 }
 
+// Thin caution-tape band along the bottom edge (used on the "Report a rule-breaker" card)
+function CautionBand({ color }: { color: string }) {
+  return (
+    <Svg style={styles.band} width="100%" height={7} preserveAspectRatio="none" viewBox="0 0 400 7">
+      {Array.from({ length: 34 }).map((_, i) => (
+        <Path key={i} d={`M${i * 12} 7l7-7h6l-7 7z`} fill={color} opacity={0.32} />
+      ))}
+    </Svg>
+  );
+}
+
 export default function TilePattern({
   variant,
   color,
   corner = 'bottomRight',
+  band = false,
 }: {
   variant: TileVariant;
   color: string;
-  corner?: 'bottomRight' | 'topRight';
+  corner?: 'bottomRight' | 'topRight' | 'midRight';
+  band?: boolean;
 }) {
   const id = `tile-${variant}`;
   return (
@@ -108,14 +135,10 @@ export default function TilePattern({
         </Defs>
         <Rect width={100} height={100} fill={`url(#${id})`} />
       </Svg>
-      <Svg
-        width={MOTIF}
-        height={MOTIF}
-        viewBox="0 0 120 120"
-        style={[styles.motif, corner === 'topRight' ? styles.topRight : styles.bottomRight]}
-      >
+      <Svg width={MOTIF} height={MOTIF} viewBox="0 0 120 120" style={[styles.motif, styles[corner]]}>
         <Motif variant={variant} color={color} />
       </Svg>
+      {band && <CautionBand color={color} />}
     </View>
   );
 }
@@ -124,4 +147,6 @@ const styles = StyleSheet.create({
   motif: { position: 'absolute', right: -18 },
   bottomRight: { bottom: -22 },
   topRight: { top: -20 },
+  midRight: { top: '50%', marginTop: -60, right: 30 },
+  band: { position: 'absolute', left: 0, right: 0, bottom: 0 },
 });
