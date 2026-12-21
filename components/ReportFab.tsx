@@ -20,6 +20,7 @@ export default function ReportFab() {
   return (
     <Animated.View style={[styles.wrap, { transform: [{ scale }] }]}>
       <Pressable
+        testID="report-fab"
         onPress={() => router.navigate('/report')}
         accessibilityRole="button"
         accessibilityLabel={t('nav.report')}

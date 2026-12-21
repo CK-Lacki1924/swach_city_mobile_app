@@ -31,10 +31,10 @@ export default function TabsLayout() {
         tabBarStyle: [styles.tabBar, { height: 64 + insets.bottom, paddingBottom: 8 + insets.bottom }],
       }}
     >
-      <Tabs.Screen name="index" options={{ title: t('nav.home'), tabBarIcon: icon(Home) }} />
-      <Tabs.Screen name="map" options={{ title: t('nav.map'), tabBarIcon: icon(MapPin) }} />
-      <Tabs.Screen name="complaints" options={{ title: t('nav.complaints'), tabBarIcon: icon(List) }} />
-      <Tabs.Screen name="profile" options={{ title: t('nav.profile'), tabBarIcon: icon(User) }} />
+      <Tabs.Screen name="index" options={{ title: t('nav.home'), tabBarIcon: icon(Home), tabBarButtonTestID: 'tab-home' }} />
+      <Tabs.Screen name="map" options={{ title: t('nav.map'), tabBarIcon: icon(MapPin), tabBarButtonTestID: 'tab-map' }} />
+      <Tabs.Screen name="complaints" options={{ title: t('nav.complaints'), tabBarIcon: icon(List), tabBarButtonTestID: 'tab-complaints' }} />
+      <Tabs.Screen name="profile" options={{ title: t('nav.profile'), tabBarIcon: icon(User), tabBarButtonTestID: 'tab-profile' }} />
     </Tabs>
   );
 }

@@ -261,7 +261,7 @@ export default function ReportScreen() {
         <Text style={styles.successText}>
           {t('new.success.message', { id: submittedId.slice(0, 8) })}
         </Text>
-        <TouchableOpacity style={styles.primaryButton} onPress={() => router.push(`/complaint/${submittedId}`)}>
+        <TouchableOpacity testID="report-view" style={styles.primaryButton} onPress={() => router.push(`/complaint/${submittedId}`)}>
           <Text style={styles.primaryButtonText}>{t('wizard.viewReport')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.ghostButton} onPress={reset}>
@@ -311,6 +311,7 @@ export default function ReportScreen() {
             {locationNote ? <Text style={styles.note}>{locationNote}</Text> : null}
             <Text style={styles.label}>{t('new.fields.address')}</Text>
             <TextInput
+              testID="report-address"
               style={styles.input}
               placeholder={lookingUpAddress ? t('new.fields.addressPlaceholder') : t('wizard.addressTyped')}
               placeholderTextColor={colors.textMuted}
@@ -326,6 +327,7 @@ export default function ReportScreen() {
           <View style={styles.card}>
             <Text style={styles.label}>{t('new.fields.title')}</Text>
             <TextInput
+              testID="report-title"
               style={styles.input}
               placeholder={t('new.fields.titlePlaceholder')}
               placeholderTextColor={colors.textMuted}
@@ -334,6 +336,7 @@ export default function ReportScreen() {
             />
             <Text style={styles.label}>{t('new.fields.description')}</Text>
             <TextInput
+              testID="report-description"
               style={[styles.input, styles.multiline]}
               placeholder={t('new.fields.descriptionPlaceholder')}
               placeholderTextColor={colors.textMuted}
@@ -347,6 +350,7 @@ export default function ReportScreen() {
               return (
                 <TouchableOpacity
                   key={p.value}
+                  testID={`report-priority-${p.value}`}
                   style={[styles.priorityCard, selected && { borderColor: p.color, backgroundColor: p.bg }]}
                   onPress={() => setForm((f) => ({ ...f, priority: p.value }))}
                   accessibilityRole="radio"
@@ -427,13 +431,14 @@ export default function ReportScreen() {
       {/* Navigation: Back (text) left, Next/Submit (primary) right */}
       <View style={styles.footer}>
         {step > 0 ? (
-          <TouchableOpacity style={styles.backButton} onPress={back} disabled={submitting}>
+          <TouchableOpacity testID="report-back" style={styles.backButton} onPress={back} disabled={submitting}>
             <Text style={styles.backText}>{t('wizard.back')}</Text>
           </TouchableOpacity>
         ) : (
           <View />
         )}
         <TouchableOpacity
+          testID="report-next"
           style={[styles.primaryButton, styles.footerButton, submitting && styles.disabled]}
           onPress={step === STEPS.length - 1 ? submit : next}
           disabled={submitting}

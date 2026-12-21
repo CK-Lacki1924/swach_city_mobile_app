@@ -34,6 +34,7 @@ export default function LoginScreen() {
   return (
     <AuthScreen title={t('login.title')} subtitle={t('login.subtitle')}>
       <AppInput
+        testID="login-email"
         label={t('login.email')}
         icon={<Mail size={18} color={Colors.textMuted} />}
         placeholder={t('login.emailPlaceholder')}
@@ -47,6 +48,7 @@ export default function LoginScreen() {
       />
       <AppInput
         ref={passwordRef}
+        testID="login-password"
         label={t('login.password')}
         icon={<Lock size={18} color={Colors.textMuted} />}
         placeholder="••••••••"
@@ -59,7 +61,7 @@ export default function LoginScreen() {
       />
       <ErrorBanner message={error} />
       <AuthLink action={t('login.forgot')} onPress={() => router.push('/auth/forgot-password')} />
-      <AppButton title={t('login.submit')} onPress={handleSubmit} loading={submitting} />
+      <AppButton testID="login-submit" title={t('login.submit')} onPress={handleSubmit} loading={submitting} />
       <AppButton
         title={t('login.withPhone')}
         variant="secondary"

@@ -60,6 +60,7 @@ function StarRating({ value, onChange, size = 32 }: { value: number; onChange?: 
       {[1, 2, 3, 4, 5].map((n) => (
         <TouchableOpacity
           key={n}
+          testID={`detail-star-${n}`}
           disabled={!onChange}
           onPress={() => onChange?.(n)}
           accessibilityRole="button"
@@ -262,6 +263,7 @@ export default function ComplaintDetailScreen() {
         {isAssignedWorker && (complaint.status === 'assigned' || complaint.status === 'in_progress') && (
           <View style={styles.section}>
             <TouchableOpacity
+              testID="detail-status-action"
               style={[styles.primaryButton, busy && styles.disabled]}
               disabled={busy}
               onPress={() => updateStatus(complaint.status === 'assigned' ? 'in_progress' : 'resolved')}
@@ -284,6 +286,7 @@ export default function ComplaintDetailScreen() {
             <Text style={styles.muted}>{t('review.prompt')}</Text>
             <StarRating value={rating} onChange={setRating} />
             <TextInput
+              testID="detail-review-comment"
               style={styles.input}
               placeholder={t('detailScreen.commentPlaceholder')}
               placeholderTextColor={colors.textMuted}
@@ -291,7 +294,7 @@ export default function ComplaintDetailScreen() {
               value={comment}
               onChangeText={setComment}
             />
-            <TouchableOpacity style={[styles.primaryButton, busy && styles.disabled]} disabled={busy} onPress={submitReview}>
+            <TouchableOpacity testID="detail-review-submit" style={[styles.primaryButton, busy && styles.disabled]} disabled={busy} onPress={submitReview}>
               {busy ? <ActivityIndicator color={colors.white} /> : <Text style={styles.primaryButtonText}>{t('review.submit')}</Text>}
             </TouchableOpacity>
           </View>

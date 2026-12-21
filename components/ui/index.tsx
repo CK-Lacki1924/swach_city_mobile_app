@@ -34,6 +34,7 @@ export function AppButton({
   loading = false,
   disabled = false,
   icon,
+  testID,
 }: {
   title: string;
   onPress: () => void;
@@ -41,11 +42,13 @@ export function AppButton({
   loading?: boolean;
   disabled?: boolean;
   icon?: ReactNode;
+  testID?: string;
 }) {
   const inactive = disabled || loading;
   const solid = variant === 'primary';
   return (
     <Pressable
+      testID={testID}
       onPress={onPress}
       disabled={inactive}
       accessibilityRole="button"

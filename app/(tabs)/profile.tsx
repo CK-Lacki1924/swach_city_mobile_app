@@ -134,7 +134,7 @@ export default function ProfileScreen() {
         />
       </View>
 
-      <Pressable onPress={confirmLogout} style={({ pressed }) => [styles.logout, pressed && styles.pressed]} accessibilityRole="button">
+      <Pressable testID="profile-logout" onPress={confirmLogout} style={({ pressed }) => [styles.logout, pressed && styles.pressed]} accessibilityRole="button">
         <LogOut size={18} color={Colors.critical} />
         <Text style={styles.logoutText}>{t('logout')}</Text>
       </Pressable>
@@ -149,6 +149,7 @@ export default function ProfileScreen() {
               return (
                 <Pressable
                   key={code}
+                  testID={`language-${code}`}
                   onPress={() => pickLanguage(code)}
                   accessibilityRole="radio"
                   accessibilityState={{ selected }}
