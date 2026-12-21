@@ -37,6 +37,7 @@
         "expo-build-properties",
         {
           "android": {
+            "usesCleartextTraffic": true,
             "gradleProperties": {
               "org.gradle.parallel": "true",
               "org.gradle.caching": "true",
