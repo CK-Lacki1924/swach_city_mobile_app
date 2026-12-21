@@ -1,1 +1,101 @@
-{}
+{
+  "app": {
+    "name": "Swach City",
+    "tagline": "देखें। रिपोर्ट करें। साफ़ कराएँ।",
+    "version": "संस्करण {{version}}"
+  },
+  "nav": {
+    "home": "होम",
+    "map": "नक्शा",
+    "complaints": "शिकायतें",
+    "profile": "प्रोफ़ाइल",
+    "report": "कचरे की रिपोर्ट करें",
+    "teams": "टीमें",
+    "back": "वापस"
+  },
+  "priority": {
+    "critical": "अति गंभीर",
+    "high": "उच्च",
+    "medium": "मध्यम",
+    "low": "निम्न",
+    "sla": {
+      "critical": "2 घंटे के भीतर कार्रवाई करें",
+      "high": "4 घंटे के भीतर कार्रवाई करें",
+      "medium": "24 घंटे के भीतर कार्रवाई करें",
+      "low": "72 घंटे के भीतर कार्रवाई करें"
+    }
+  },
+  "status": {
+    "pending": "लंबित",
+    "assigned": "सौंपी गई",
+    "in_progress": "कार्य जारी",
+    "resolved": "हल हो गई",
+    "reviewed": "समीक्षा हो गई"
+  },
+  "roles": {
+    "citizen": "नागरिक",
+    "worker": "नगर निगम कर्मचारी",
+    "officer": "अधिकारी"
+  },
+  "language": {
+    "label": "भाषा",
+    "en": "English",
+    "hi": "हिन्दी",
+    "kn": "ಕನ್ನಡ"
+  },
+  "actions": {
+    "report": "रिपोर्ट करें",
+    "cancel": "रद्द करें",
+    "done": "हो गया",
+    "retry": "फिर से कोशिश करें"
+  },
+  "loading": "लोड हो रहा है…",
+  "errors": {
+    "dashboard": "डैशबोर्ड लोड नहीं हो सका।",
+    "complaints": "शिकायतें लोड नहीं हो सकीं।",
+    "map": "नक्शे का डेटा लोड नहीं हो सका।",
+    "teams": "टीमें लोड नहीं हो सकीं।"
+  },
+  "loadingScreen": {
+    "dashboard": "डैशबोर्ड लोड हो रहा है…",
+    "complaints": "शिकायतें लोड हो रही हैं…",
+    "map": "नक्शा लोड हो रहा है…",
+    "teams": "टीमें लोड हो रही हैं…"
+  },
+  "home": {
+    "hello": "नमस्ते, {{name}} 👋",
+    "helloNoName": "नमस्ते 👋",
+    "subtitle": "शहर की सफ़ाई रिपोर्टों का सारांश",
+    "loadFailed": "डैशबोर्ड लोड नहीं हो सका",
+    "myReports": "मेरी रिपोर्टें",
+    "totalReports": "कुल रिपोर्टें",
+    "pending": "लंबित",
+    "resolved": "हल हुईं",
+    "resolutionRate": "समाधान दर",
+    "resolvedToday": "आज हल हुईं",
+    "avgRating": "औसत रेटिंग",
+    "ratingValue": "{{rating}} / 5",
+    "byPriority": "प्राथमिकता के अनुसार",
+    "quickActions": "त्वरित कार्य",
+    "viewMap": "नक्शा देखें",
+    "myComplaints": "मेरी शिकायतें",
+    "complaints": "शिकायतें",
+    "teams": "टीमें",
+    "recent": "हाल की रिपोर्टें",
+    "noReports": "अभी कोई रिपोर्ट नहीं है।"
+  },
+  "list": {
+    "emptyTitle": "अभी कोई शिकायत नहीं",
+    "emptySubtitle": "रिपोर्टें यहाँ दिखाई देंगी।"
+  },
+  "map": {
+    "legend": "प्राथमिकता"
+  },
+  "teamsScreen": {
+    "emptyTitle": "अभी कोई टीम नहीं",
+    "emptySubtitle": "अधिकारियों द्वारा बनाई गई टीमें यहाँ दिखाई देंगी।",
+    "officer": "अधिकारी: {{name}}",
+    "totalPoints": "कुल {{points}} अंक",
+    "memberPoints": "{{points}} अंक"
+  }
+}
