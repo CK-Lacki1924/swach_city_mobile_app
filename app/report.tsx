@@ -13,20 +13,29 @@ import {
   View,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
-import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as Location from 'expo-location';
 import { useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Camera, CheckCircle, Crosshair, Plus, X } from 'lucide-react-native';
 import { api, extractErrorMessage } from '../lib/api';
 import { colors } from '../lib/colors';
 import { Colors, Fonts } from '../theme';
 import { useTranslation } from 'react-i18next';
 import OsmMap from '../components/OsmMap';
+import {
+  appendPhotos,
+  BENGALURU,
+  formatAddress,
+  GEOCODE_TIMEOUT_MS,
+  GPS_TIMEOUT_MS,
+  MAX_PHOTOS,
+  shrinkPhoto,
+  withTimeout,
+  type Coords,
+  type Photo,
+} from '../lib/reportKit';
 
 type Priority = 'critical' | 'high' | 'medium' | 'low';
-interface Coords { latitude: number; longitude: number }
-interface Photo { uri: string; type: string }
-
 const STEPS = ['location', 'details', 'photos', 'review'] as const;
 
 const PRIORITIES: { value: Priority; color: string; bg: string }[] = [
@@ -36,47 +45,7 @@ const PRIORITIES: { value: Priority; color: string; bg: string }[] = [
   { value: 'low', color: Colors.low, bg: Colors.lowBg },
 ];
 
-const MAX_PHOTOS = 3;
-// Phone cameras produce 3–8 MB photos; uploads are shrunk to this longest side as JPEG
-const MAX_PHOTO_SIDE = 1600;
-const PHOTO_JPEG_QUALITY = 0.7;
-
-// Resize (only if larger) and re-encode as JPEG; falls back to the original if that fails
-async function shrinkPhoto(asset: ImagePicker.ImagePickerAsset): Promise<Photo> {
-  try {
-    const context = ImageManipulator.manipulate(asset.uri);
-    if (Math.max(asset.width, asset.height) > MAX_PHOTO_SIDE) {
-      context.resize(asset.width >= asset.height ? { width: MAX_PHOTO_SIDE } : { height: MAX_PHOTO_SIDE });
-    }
-    const image = await context.renderAsync();
-    const saved = await image.saveAsync({ compress: PHOTO_JPEG_QUALITY, format: SaveFormat.JPEG });
-    return { uri: saved.uri, type: 'image/jpeg' };
-  } catch {
-    return { uri: asset.uri, type: asset.mimeType || 'image/jpeg' };
-  }
-}
-const GPS_TIMEOUT_MS = 15000;
-const GEOCODE_TIMEOUT_MS = 10000;
-
-// Rejects if the promise hasn't settled within `ms` (location APIs have no timeout of their own)
-function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error('timeout')), ms);
-    promise.then(
-      (value) => { clearTimeout(timer); resolve(value); },
-      (err) => { clearTimeout(timer); reject(err); }
-    );
-  });
-}
-const BENGALURU: Coords = { latitude: 12.9716, longitude: 77.5946 };
-
 const emptyForm = { title: '', description: '', address: '', priority: 'medium' as Priority };
-
-function formatAddress(a: Location.LocationGeocodedAddress | undefined): string {
-  if (!a) return '';
-  if (a.formattedAddress) return a.formattedAddress;
-  return [a.name, a.street, a.district, a.city, a.region].filter(Boolean).join(', ');
-}
 
 function StepIndicator({ step }: { step: number }) {
   const { t } = useTranslation('complaints');
@@ -99,6 +68,7 @@ function StepIndicator({ step }: { step: number }) {
 
 export default function ReportScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { t } = useTranslation('complaints');
   const { t: tc } = useTranslation('common');
   const [step, setStep] = useState(0);
@@ -225,10 +195,7 @@ export default function ReportScreen() {
       data.append('latitude', String(coords.latitude));
       data.append('longitude', String(coords.longitude));
       data.append('priority', form.priority);
-      photos.forEach((photo, i) => {
-        const ext = photo.type.split('/')[1] || 'jpg';
-        data.append('images', { uri: photo.uri, name: `photo_${i}.${ext}`, type: photo.type } as any);
-      });
+      appendPhotos(data, photos);
       const res = await api.post('/complaints', data, {
         headers: { 'Content-Type': 'multipart/form-data' },
         onUploadProgress: (e) => {
@@ -413,7 +380,7 @@ export default function ReportScreen() {
       </ScrollView>
 
       {/* Navigation: Back (text) left, Next/Submit (primary) right */}
-      <View style={styles.footer}>
+      <View style={[styles.footer, { paddingBottom: 16 + insets.bottom }]}>
         {step > 0 ? (
           <TouchableOpacity testID="report-back" style={styles.backButton} onPress={back} disabled={submitting}>
             <Text style={styles.backText}>{t('wizard.back')}</Text>

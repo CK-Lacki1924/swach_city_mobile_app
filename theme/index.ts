@@ -30,6 +30,8 @@ export const Colors = {
 
 // Font family names match the keys loaded with useFonts in app/_layout.tsx
 export const Fonts = {
+  // "Swach City" wordmark on the opening screen (Baloo 2, an Indian typeface by Ek Type)
+  brand: 'Baloo2_800ExtraBold',
   displayBold: 'Poppins_700Bold',
   displaySemiBold: 'Poppins_600SemiBold',
   bodyRegular: 'Inter_400Regular',

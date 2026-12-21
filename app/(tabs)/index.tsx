@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, RefreshControl } from 'react-native';
 import { useRouter } from 'expo-router';
-import { MapPin, FileText, Users, ShieldCheck, AlertTriangle, ChevronRight } from 'lucide-react-native';
+import { MapPin, FileText, Users, CheckCircle, TrendingUp, Clock, ChevronRight, ShieldAlert } from 'lucide-react-native';
 import { api, extractErrorMessage } from '../../lib/api';
 import { colors } from '../../lib/colors';
 import { Colors, Fonts } from '../../theme';
 import { useSession } from '../../lib/session';
 import { useTranslation } from 'react-i18next';
 import ReportFab from '../../components/ReportFab';
+import NeighbourhoodHero from '../../components/NeighbourhoodHero';
+import AwarenessTicker from '../../components/AwarenessTicker';
+import TilePattern, { type TileVariant } from '../../components/TilePattern';
 import { priorityColor } from '../../components/ui';
 
 interface RecentComplaint {
@@ -66,11 +69,32 @@ export default function DashboardScreen() {
 
   const isCitizen = user?.role === 'citizen';
   const byStatus = stats?.byStatus ?? {};
-  const statCards = [
-    { label: isCitizen ? t('home.myReports') : t('home.totalReports'), value: stats?.totalComplaints ?? 0, icon: FileText, color: colors.primary },
-    { label: t('home.pending'), value: byStatus.pending ?? 0, icon: AlertTriangle, color: Colors.high },
-    { label: t('home.resolved'), value: (byStatus.resolved ?? 0) + (byStatus.reviewed ?? 0), icon: ShieldCheck, color: Colors.low },
-    { label: t('home.resolutionRate'), value: `${Math.round(stats?.resolutionRate ?? 0)}%`, icon: ShieldCheck, color: colors.primary },
+  const statCards: { label: string; value: number | string; icon: typeof FileText; color: string; bg: string; variant: TileVariant }[] = [
+    {
+      label: isCitizen ? t('home.myReports') : t('home.totalReports'),
+      value: stats?.totalComplaints ?? 0,
+      icon: FileText,
+      color: Colors.statusAssigned,
+      bg: '#EAF2FA',
+      variant: 'reports',
+    },
+    { label: t('home.pending'), value: byStatus.pending ?? 0, icon: Clock, color: Colors.high, bg: Colors.highBg, variant: 'pending' },
+    {
+      label: t('home.resolved'),
+      value: (byStatus.resolved ?? 0) + (byStatus.reviewed ?? 0),
+      icon: CheckCircle,
+      color: Colors.low,
+      bg: Colors.lowBg,
+      variant: 'resolved',
+    },
+    {
+      label: t('home.resolutionRate'),
+      value: `${Math.round(stats?.resolutionRate ?? 0)}%`,
+      icon: TrendingUp,
+      color: Colors.statusReviewed,
+      bg: '#F4ECF7',
+      variant: 'rate',
+    },
   ];
 
   if (loading) {
@@ -104,15 +128,33 @@ export default function DashboardScreen() {
       showsVerticalScrollIndicator={false}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[colors.primary]} />}
     >
-      <View style={styles.header}>
-        <Text style={styles.greeting}>{user?.name ? t('home.hello', { name: user.name.split(' ')[0] }) : t('home.helloNoName')}</Text>
-        <Text style={styles.subtitle}>{t('home.subtitle')}</Text>
-      </View>
+      <NeighbourhoodHero
+        greeting={user?.name ? t('home.hello', { name: user.name.split(' ')[0] }) : t('home.helloNoName')}
+        subtitle={t('home.subtitle')}
+      />
+      <AwarenessTicker />
+
+      {/* E-04: report someone breaking garbage rules (the green "+ Report" button is for problems) */}
+      {isCitizen && (
+        <TouchableOpacity testID="home-report-violation" style={styles.violationCard} onPress={() => router.push('/violation')} activeOpacity={0.85}>
+          <View style={styles.violationIcon}>
+            <ShieldAlert size={22} color={Colors.high} />
+          </View>
+          <View style={styles.violationText}>
+            <Text style={styles.violationTitle}>{t('violations:cta.title')}</Text>
+            <Text style={styles.violationSub}>{t('violations:cta.text')}</Text>
+          </View>
+          <ChevronRight size={18} color={colors.textMuted} />
+        </TouchableOpacity>
+      )}
 
       <View style={styles.statsGrid}>
         {statCards.map((stat) => (
           <View key={stat.label} style={styles.statCard}>
-            <stat.icon size={22} color={stat.color} />
+            <TilePattern variant={stat.variant} color={stat.color} />
+            <View style={[styles.statIcon, { backgroundColor: stat.bg }]}>
+              <stat.icon size={20} color={stat.color} />
+            </View>
             <Text style={styles.statValue}>{stat.value}</Text>
             <Text style={styles.statLabel}>{stat.label}</Text>
           </View>
@@ -120,6 +162,7 @@ export default function DashboardScreen() {
       </View>
 
       <View style={styles.summaryCard}>
+        <TilePattern variant="summary" color={colors.primary} />
         <View style={styles.summaryRow}>
           <Text style={styles.summaryLabel}>{t('home.resolvedToday')}</Text>
           <Text style={styles.summaryValue}>{stats?.resolvedToday ?? 0}</Text>
@@ -142,14 +185,17 @@ export default function DashboardScreen() {
         <Text style={styles.sectionTitle}>{t('home.quickActions')}</Text>
         <View style={styles.actions}>
           <TouchableOpacity style={styles.actionCard} onPress={() => router.navigate('/map')}>
+            <TilePattern variant="map" color={colors.primary} corner="topRight" />
             <MapPin size={24} color={colors.primary} />
             <Text style={styles.actionLabel}>{t('home.viewMap')}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.actionCard} onPress={() => router.navigate('/complaints')}>
+            <TilePattern variant="list" color={Colors.statusAssigned} corner="topRight" />
             <FileText size={24} color={colors.primary} />
             <Text style={styles.actionLabel}>{isCitizen ? t('home.myComplaints') : t('home.complaints')}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.actionCard} onPress={() => router.navigate('/teams')}>
+            <TilePattern variant="teams" color={Colors.statusReviewed} corner="topRight" />
             <Users size={24} color={colors.primary} />
             <Text style={styles.actionLabel}>{t('home.teams')}</Text>
           </TouchableOpacity>
@@ -245,26 +291,11 @@ const styles = StyleSheet.create({
     color: colors.white,
     fontFamily: Fonts.bodySemiBold,
   },
-  header: {
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 16,
-  },
-  greeting: {
-    fontFamily: Fonts.displayBold,
-    fontSize: 24,
-    color: colors.textPrimary,
-  },
-  subtitle: {
-    fontFamily: Fonts.bodyRegular,
-    fontSize: 15,
-    color: colors.textSecondary,
-    marginTop: 4,
-  },
   statsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 12,
+    paddingTop: 16,
     paddingHorizontal: 20,
     paddingBottom: 16,
   },
@@ -273,13 +304,22 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     backgroundColor: colors.surface,
     padding: 16,
-    borderRadius: 10,
+    borderRadius: 12,
     gap: 4,
+    overflow: 'hidden',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.08,
     shadowRadius: 3,
     elevation: 2,
+  },
+  statIcon: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 4,
   },
   statValue: {
     fontFamily: Fonts.displayBold,
@@ -299,6 +339,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     marginHorizontal: 20,
     marginBottom: 20,
+    overflow: 'hidden',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.08,
@@ -339,6 +380,30 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
     marginBottom: 12,
   },
+  violationCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginHorizontal: 16,
+    marginTop: 16,
+    marginBottom: 4,
+    padding: 14,
+    borderRadius: 12,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: '#F5CBA7',
+  },
+  violationIcon: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: Colors.highBg,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  violationText: { flex: 1 },
+  violationTitle: { fontFamily: Fonts.bodySemiBold, fontSize: 15, color: colors.textPrimary },
+  violationSub: { fontFamily: Fonts.bodyRegular, fontSize: 12, lineHeight: 17, color: colors.textSecondary, marginTop: 2 },
   actions: {
     flexDirection: 'row',
     gap: 10,
@@ -353,6 +418,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: 'center',
     gap: 8,
+    overflow: 'hidden',
   },
   actionLabel: {
     fontFamily: Fonts.bodySemiBold,

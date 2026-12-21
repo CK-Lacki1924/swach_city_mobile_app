@@ -11,18 +11,21 @@ const resources = {
     complaints: require('../locales/en/complaints.json'),
     auth: require('../locales/en/auth.json'),
     profile: require('../locales/en/profile.json'),
+    violations: require('../locales/en/violations.json'),
   },
   hi: {
     common: require('../locales/hi/common.json'),
     complaints: require('../locales/hi/complaints.json'),
     auth: require('../locales/hi/auth.json'),
     profile: require('../locales/hi/profile.json'),
+    violations: require('../locales/hi/violations.json'),
   },
   kn: {
     common: require('../locales/kn/common.json'),
     complaints: require('../locales/kn/complaints.json'),
     auth: require('../locales/kn/auth.json'),
     profile: require('../locales/kn/profile.json'),
+    violations: require('../locales/kn/violations.json'),
   },
 };
 
@@ -44,7 +47,7 @@ i18n.use(initReactI18next).init({
   resources,
   lng: isSupported(deviceLanguage) ? deviceLanguage : 'en',
   fallbackLng: 'en',
-  ns: ['common', 'complaints', 'auth', 'profile'],
+  ns: ['common', 'complaints', 'auth', 'profile', 'violations'],
   defaultNS: 'common',
   interpolation: { escapeValue: false },
 });

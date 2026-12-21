@@ -97,5 +97,17 @@
     "officer": "Officer: {{name}}",
     "totalPoints": "{{points}} total points",
     "memberPoints": "{{points}} pts"
-  }
+  },
+  "intro": {
+    "skip": "Skip",
+    "tagline": "Together for a Cleaner City"
+  },
+  "ticker": [
+    "A clean city is a healthy city",
+    "Your waste, your responsibility",
+    "Segregate wet and dry waste",
+    "Never throw garbage on the road",
+    "Spotted a garbage pile? Report it in Swach City",
+    "Thank your sanitation workers — they keep us healthy"
+  ]
 }
