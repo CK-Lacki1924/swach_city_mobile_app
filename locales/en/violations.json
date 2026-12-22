@@ -1,0 +1,99 @@
+{
+  "screenTitle": "Report a violation",
+  "myReports": "My violation reports",
+  "cta": {
+    "title": "Report a rule-breaker",
+    "text": "Saw someone dumping or burning garbage? Report it and earn points when an officer confirms it."
+  },
+  "safety": {
+    "title": "Stay safe",
+    "text": "Don't confront or argue with anyone. Photograph the garbage, the act or the vehicle number plate, not people's faces."
+  },
+  "photos": {
+    "title": "1. Evidence photos",
+    "hint": "At least one photo is needed. Up to 3.",
+    "add": "Add photo",
+    "camera": "Take photo",
+    "gallery": "Choose from gallery",
+    "remove": "Remove photo",
+    "permissionTitle": "Permission needed",
+    "permission": "Allow camera or photo access in Settings to add evidence."
+  },
+  "offence": {
+    "title": "2. What rule was broken?",
+    "fine": "Fine {{amount}}"
+  },
+  "offences": {
+    "littering": "Littering in public",
+    "open_dumping": "Dumping garbage in the open",
+    "burning": "Burning garbage",
+    "not_segregating": "Not segregating wet & dry waste",
+    "vehicle_littering": "Throwing garbage from a vehicle",
+    "commercial_dumping": "Shop or business dumping waste",
+    "construction_debris": "Dumping construction debris"
+  },
+  "offender": {
+    "title": "3. Who did it?",
+    "vehicle": "Vehicle",
+    "business": "Shop / business",
+    "property": "House / property",
+    "unknown": "Don't know",
+    "placeholder": {
+      "vehicle": "Number plate, e.g. KA 01 AB 1234",
+      "business": "Shop or business name, and street",
+      "property": "House number and street"
+    },
+    "unknownHint": "That's fine. The photos and the place are enough for an officer to check."
+  },
+  "location": {
+    "title": "4. Where did it happen?",
+    "redetect": "Use my current location",
+    "address": "Address or landmark",
+    "denied": "Location permission is off. Drag the pin or type the address.",
+    "noFix": "Couldn't get your location. Drag the pin or type the address."
+  },
+  "details": {
+    "title": "Anything else? (optional)",
+    "placeholder": "e.g. time it happened, how often it happens"
+  },
+  "rewardNote": "You earn {{points}} points if an officer confirms your report. Your name is never shown to the offender.",
+  "submit": "Send report",
+  "need": {
+    "photo": "Add at least one photo as evidence.",
+    "offence": "Choose what rule was broken.",
+    "offender": "Choose who did it, or \"Don't know\".",
+    "detail": {
+      "vehicle": "Enter the vehicle number.",
+      "business": "Enter the shop or business name.",
+      "property": "Enter the house address."
+    },
+    "plate": "Enter a valid vehicle number, e.g. KA01AB1234.",
+    "pin": "Set the place on the map.",
+    "address": "Enter the address or a landmark."
+  },
+  "submitFailed": "Couldn't send the report. Please try again.",
+  "loadFailed": "Couldn't load. Pull down to try again.",
+  "sent": {
+    "title": "Report sent",
+    "message": "An officer will check your evidence. If it's confirmed, the offender is fined and you earn {{points}} points.",
+    "done": "Done"
+  },
+  "status": {
+    "pending": "Being checked",
+    "confirmed": "Confirmed",
+    "rejected": "Not accepted"
+  },
+  "list": {
+    "points_one": "{{count}} point earned",
+    "points_other": "{{count}} points earned",
+    "summary_one": "{{count}} report · {{confirmed}} confirmed",
+    "summary_other": "{{count}} reports · {{confirmed}} confirmed",
+    "empty": "No reports yet. Spot someone breaking the rules? Report it safely.",
+    "fine": {
+      "issued": "Fine of {{amount}} issued",
+      "paid": "Fine of {{amount}} paid",
+      "waived": "Fine waived"
+    },
+    "reason": "Reason: {{reason}}"
+  }
+}

@@ -1,12 +1,13 @@
-import { useCallback, useState } from 'react';
-import { Alert, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { Alert, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import Constants from 'expo-constants';
 import { useTranslation } from 'react-i18next';
-import { ChevronRight, Globe, Info, Trophy, Check, LogOut } from 'lucide-react-native';
+import { ChevronRight, Globe, Info, Trophy, Check, LogOut, Clapperboard, ShieldAlert } from 'lucide-react-native';
 import { api } from '../../lib/api';
 import { signOut, useSession } from '../../lib/session';
 import i18n, { LANGUAGES, setLanguage, type Language } from '../../lib/i18n';
+import { getShowIntro, setShowIntro } from '../../lib/intro';
 import { Colors, Typography, Spacing, BorderRadius, Shadows, Fonts } from '../../theme';
 
 interface Me {
@@ -41,6 +42,16 @@ export default function ProfileScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [languageOpen, setLanguageOpen] = useState(false);
   const version = Constants.expoConfig?.version ?? '';
+  const [showIntro, setShowIntroState] = useState(true);
+
+  useEffect(() => {
+    getShowIntro().then(setShowIntroState);
+  }, []);
+
+  const toggleIntro = (value: boolean) => {
+    setShowIntroState(value);
+    setShowIntro(value);
+  };
 
   // Points change when an officer awards them, so reload whenever the tab is shown
   const load = useCallback(async () => {
@@ -125,6 +136,25 @@ export default function ProfileScreen() {
           value={tc(`language.${(LANGUAGES as readonly string[]).includes(i18n.language) ? i18n.language : 'en'}`)}
           onPress={() => setLanguageOpen(true)}
         />
+        <View style={[styles.row, styles.rowDivider]}>
+          <Clapperboard size={20} color={Colors.textSecondary} />
+          <Text style={styles.rowLabel}>{t('showIntro')}</Text>
+          <Switch
+            testID="profile-intro-switch"
+            value={showIntro}
+            onValueChange={toggleIntro}
+            accessibilityLabel={t('showIntro')}
+            trackColor={{ true: Colors.primary, false: Colors.borderStrong }}
+            thumbColor={Colors.surface}
+          />
+        </View>
+        {isCitizen && (
+          <SettingsRow
+            icon={<ShieldAlert size={20} color={Colors.textSecondary} />}
+            label={t('violations:myReports')}
+            onPress={() => router.navigate('/violations')}
+          />
+        )}
         <SettingsRow icon={<Trophy size={20} color={Colors.textSecondary} />} label={t('teams')} onPress={() => router.navigate('/teams')} />
         <SettingsRow
           icon={<Info size={20} color={Colors.textSecondary} />}

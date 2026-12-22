@@ -86,7 +86,7 @@
     "chooseWorker": "ಕಾರ್ಮಿಕರನ್ನು ಆಯ್ಕೆಮಾಡಿ…",
     "assigned": "{{name}} ಅವರಿಗೆ ನಿಯೋಜಿಸಲಾಗಿದೆ",
     "assignLocked": "ಬಾಕಿ ಇರುವ ಅಥವಾ ನಿಯೋಜಿಸಿದ ದೂರುಗಳನ್ನು ಮಾತ್ರ (ಮರು)ನಿಯೋಜಿಸಬಹುದು.",
-    "noWorkers": "ಇನ್ನೂ ಯಾವುದೇ ಕಾರ್ಮಿಕರಿಲ್ಲ — ತಂಡಗಳ ಪುಟದಲ್ಲಿ ಸೇರಿಸಿ.",
+    "noWorkers": "ಇನ್ನೂ ಯಾವುದೇ ಕಾರ್ಮಿಕರಿಲ್ಲ. ತಂಡಗಳ ಪುಟದಲ್ಲಿ ಸೇರಿಸಿ.",
     "priorityChanged": "ಆದ್ಯತೆ ಬದಲಾಯಿಸಲಾಗಿದೆ",
     "award": "{{team}} ಗೆ {{points}} ಅಂಕ ನೀಡಿ",
     "awarded": "{{team}} ಗೆ {{points}} ಅಂಕ ನೀಡಲಾಗಿದೆ",
@@ -115,7 +115,7 @@
   "notify": {
     "whatsappSent": "ಕಾರ್ಮಿಕರಿಗೆ WhatsApp + SMS ಕಳುಹಿಸಲಾಗಿದೆ.",
     "confirmSend": "{{name}} ಅವರಿಗೆ ಸೂಚನೆ ಕಳುಹಿಸಬೇಕೆ?",
-    "message": "🚨 ಹೊಸ ದೂರು ನಿಯೋಜಿಸಲಾಗಿದೆ [ಆದ್ಯತೆ: {{priority}}]\n\nದೂರು: {{title}}\nದೂರು ನೀಡಿದವರು: {{citizen}}\nವಿಳಾಸ: {{address}}\n📍 ನಕ್ಷೆ: {{mapsLink}}\n\nಆದ್ಯತೆ: {{priority}} — {{sla}}\nಸ್ಥಿತಿ: ನಿಯೋಜಿಸಲಾಗಿದೆ\n\n— Swach City ಪಾಲಿಕೆ ವ್ಯವಸ್ಥೆ"
+    "message": "🚨 ಹೊಸ ದೂರು ನಿಯೋಜಿಸಲಾಗಿದೆ [ಆದ್ಯತೆ: {{priority}}]\n\nದೂರು: {{title}}\nದೂರು ನೀಡಿದವರು: {{citizen}}\nವಿಳಾಸ: {{address}}\n📍 ನಕ್ಷೆ: {{mapsLink}}\n\nಆದ್ಯತೆ: {{priority}} ({{sla}})\nಸ್ಥಿತಿ: ನಿಯೋಜಿಸಲಾಗಿದೆ\n\nSwach City ಪಾಲಿಕೆ ವ್ಯವಸ್ಥೆ"
   },
   "wizard": {
     "steps": {

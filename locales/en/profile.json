@@ -16,5 +16,6 @@
   "logout": "Log out",
   "logoutConfirm": "Are you sure you want to log out?",
   "chooseLanguage": "Choose language",
-  "languageNote": "Any text not yet translated appears in English."
+  "languageNote": "Any text not yet translated appears in English.",
+  "showIntro": "Play intro when the app opens"
 }

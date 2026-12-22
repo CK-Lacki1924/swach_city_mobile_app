@@ -2,7 +2,7 @@ name: Build Android APK
 
 on:
   push:
-    branches: [master]
+    branches: [main]  # prod: code reaches main only by merging dev (fix/feature branch -> dev -> main)
   workflow_dispatch:
 
 permissions:

@@ -86,7 +86,7 @@
     "chooseWorker": "Choose a worker…",
     "assigned": "Assigned to {{name}}",
     "assignLocked": "Only pending or assigned complaints can be (re)assigned.",
-    "noWorkers": "No workers yet — add one on the Teams page.",
+    "noWorkers": "No workers yet. Add one on the Teams page.",
     "priorityChanged": "Priority updated",
     "award": "Award {{points}} points to {{team}}",
     "awarded": "{{points}} points awarded to {{team}}",
@@ -115,7 +115,7 @@
   "notify": {
     "whatsappSent": "WhatsApp + SMS sent to worker.",
     "confirmSend": "Send notification to {{name}}?",
-    "message": "🚨 New Complaint Assigned [Priority: {{priority}}]\n\nComplaint: {{title}}\nRaised by: {{citizen}}\nAddress: {{address}}\n📍 Maps: {{mapsLink}}\n\nPriority: {{priority}} — {{sla}}\nStatus: Assigned\n\n— Swach City Municipal System"
+    "message": "🚨 New Complaint Assigned [Priority: {{priority}}]\n\nComplaint: {{title}}\nRaised by: {{citizen}}\nAddress: {{address}}\n📍 Maps: {{mapsLink}}\n\nPriority: {{priority}} ({{sla}})\nStatus: Assigned\n\nSwach City Municipal System"
   },
   "wizard": {
     "steps": {

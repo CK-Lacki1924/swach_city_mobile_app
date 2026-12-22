@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, Image, View, Text, StyleSheet } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { AccessibilityInfo, ActivityIndicator, Image, View, Text, StyleSheet } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import Constants from 'expo-constants';
 import { useFonts } from 'expo-font';
@@ -7,11 +7,14 @@ import { useFonts } from 'expo-font';
 import { Poppins_600SemiBold } from '@expo-google-fonts/poppins/600SemiBold';
 import { Poppins_700Bold } from '@expo-google-fonts/poppins/700Bold';
 import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
+import { Baloo2_800ExtraBold } from '@expo-google-fonts/baloo-2/800ExtraBold';
 import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
 import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
 import { useTranslation } from 'react-i18next';
 import { getToken } from '../lib/auth';
 import { greenHeader } from '../components/HeaderTitle';
+import IntroAnimation, { LAUNCH_BG } from '../components/IntroAnimation';
+import { getShowIntro, markIntroFinished } from '../lib/intro';
 // Registers the sign-out-on-401 handler used by lib/api
 import '../lib/session';
 // Initialises translations before any screen renders
@@ -26,18 +29,29 @@ export default function RootLayout() {
   const { t } = useTranslation('common');
   const [checking, setChecking] = useState(true);
   const [minTimeDone, setMinTimeDone] = useState(false);
+  // E-01 intro: null while the setting is read; skipped when the OS asks for reduced motion
+  const [playIntro, setPlayIntro] = useState<boolean | null>(null);
+  const [introDone, setIntroDone] = useState(false);
+  const finishIntro = useCallback(() => setIntroDone(true), []);
   const [fontsLoaded, fontError] = useFonts({
     Poppins_600SemiBold,
     Poppins_700Bold,
     Inter_400Regular,
     Inter_500Medium,
     Inter_600SemiBold,
+    Baloo2_800ExtraBold,
   });
 
   // Keep the splash visible briefly so it doesn't just flash
   useEffect(() => {
     const timer = setTimeout(() => setMinTimeDone(true), SPLASH_MIN_MS);
     return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    Promise.all([getShowIntro(), AccessibilityInfo.isReduceMotionEnabled().catch(() => false)]).then(([show, reduceMotion]) =>
+      setPlayIntro(show && !reduceMotion),
+    );
   }, []);
 
   // The navigator is always rendered so it is mounted before we redirect;
@@ -60,7 +74,20 @@ export default function RootLayout() {
   }, [router]);
 
   // Fonts failing to load shouldn't block the app; it falls back to the system font
-  const ready = !checking && minTimeDone && (fontsLoaded || !!fontError);
+  const fontsReady = fontsLoaded || !!fontError;
+  const ready = !checking && minTimeDone && fontsReady;
+  // The intro starts once fonts and the setting are loaded and plays to the end (or Skip);
+  // the static splash covers the moments before it and any wait after it
+  const showIntro = playIntro === true && fontsReady && !introDone;
+  // Until we know whether the intro plays (and its fonts are in), cover the screen with the
+  // launch green — the colour of the native splash — rather than flashing the static splash
+  const waitingForIntro = !introDone && (playIntro === null || (playIntro === true && !fontsReady));
+  const showSplash = !showIntro && !waitingForIntro && !ready;
+
+  // The app is on screen: let Home start its street animation
+  useEffect(() => {
+    if (!showIntro && !showSplash && !waitingForIntro) markIntroFinished();
+  }, [showIntro, showSplash, waitingForIntro]);
 
   return (
     <View style={styles.root}>
@@ -69,8 +96,12 @@ export default function RootLayout() {
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="report" options={{ headerShown: true, ...greenHeader, title: t('nav.report') }} />
         <Stack.Screen name="teams" options={{ headerShown: true, ...greenHeader, title: t('nav.teams') }} />
+        <Stack.Screen name="violation" options={{ headerShown: true, ...greenHeader, title: t('violations:screenTitle') }} />
+        <Stack.Screen name="violations" options={{ headerShown: true, ...greenHeader, title: t('violations:myReports') }} />
       </Stack>
-      {!ready && (
+      {waitingForIntro && <View style={[StyleSheet.absoluteFill, { backgroundColor: LAUNCH_BG }]} />}
+      {showIntro && <IntroAnimation onDone={finishIntro} />}
+      {showSplash && (
         <View style={styles.splash}>
           <Image source={logo} style={styles.logo} resizeMode="contain" accessibilityIgnoresInvertColors />
           <Text style={[styles.name, fontsLoaded && styles.nameFont]}>{t('app.name')}</Text>
