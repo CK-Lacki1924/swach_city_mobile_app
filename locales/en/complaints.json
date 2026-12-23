@@ -179,6 +179,23 @@
     "reviewFailed": "Could not submit your review.",
     "commentPlaceholder": "Tell us what you thought… (optional)",
     "star_one": "{{count}} star",
-    "star_other": "{{count}} stars"
+    "star_other": "{{count}} stars",
+    "beforeAfter": "Before and after",
+    "before": "Before",
+    "after": "After",
+    "compareLabel": "Compare the photos before and after the clean-up",
+    "compareValue": "{{before}}% before photo, {{after}}% after photo",
+    "compareHint": "Drag across the photo to compare before and after.",
+    "reportedPhotos": "Reported",
+    "afterPhotos": "After the clean-up",
+    "finishTitle": "Finish the job",
+    "finishHint": "Take a photo of the cleaned spot. It is shown next to the citizen's photo.",
+    "addAfterPhoto": "Add after photo",
+    "camera": "Take photo",
+    "gallery": "Choose from gallery",
+    "removePhoto": "Remove photo",
+    "needAfterPhoto": "Add a photo of the cleaned spot first.",
+    "permissionTitle": "Permission needed",
+    "permission": "Allow camera or photo access in Settings to add the after photo."
   }
 }

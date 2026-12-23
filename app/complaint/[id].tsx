@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   Image,
   Linking,
   ScrollView,
@@ -12,7 +13,10 @@ import {
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ArrowLeft, MapPin, ExternalLink, Star, CheckCircle, Circle, User, Award } from 'lucide-react-native';
+import * as ImagePicker from 'expo-image-picker';
+import { ArrowLeft, MapPin, ExternalLink, Star, CheckCircle, Circle, User, Award, Camera, X } from 'lucide-react-native';
+import BeforeAfter from '../../components/BeforeAfter';
+import { MAX_PHOTOS, Photo, appendPhotos, shrinkPhoto } from '../../lib/reportKit';
 import { api, assetUrl, extractErrorMessage } from '../../lib/api';
 import { colors } from '../../lib/colors';
 import { Fonts } from '../../theme';
@@ -37,6 +41,7 @@ interface ComplaintDetail {
   priority: 'critical' | 'high' | 'medium' | 'low';
   status: 'pending' | 'assigned' | 'in_progress' | 'resolved' | 'reviewed';
   imageUrls: string[];
+  afterImageUrls?: string[];
   citizenId: string;
   assignedWorkerId?: string | null;
   createdAt: string;
@@ -90,6 +95,7 @@ export default function ComplaintDetailScreen() {
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState('');
   const [thanks, setThanks] = useState(false);
+  const [afterPhotos, setAfterPhotos] = useState<Photo[]>([]);
 
   const load = useCallback(async () => {
     setError('');
@@ -110,11 +116,47 @@ export default function ComplaintDetailScreen() {
 
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
+  const addAfterPhoto = async (source: 'camera' | 'library') => {
+    const permission =
+      source === 'camera' ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) {
+      Alert.alert(t('detailScreen.permissionTitle'), t('detailScreen.permission'));
+      return;
+    }
+    const options: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.7 };
+    const result = source === 'camera' ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
+    if (!result.canceled && result.assets[0]) {
+      const photo = await shrinkPhoto(result.assets[0]);
+      setAfterPhotos((p) => [...p, photo].slice(0, MAX_PHOTOS));
+      setActionError('');
+    }
+  };
+
+  const chooseAfterPhotoSource = () =>
+    Alert.alert(t('detailScreen.addAfterPhoto'), undefined, [
+      { text: t('detailScreen.camera'), onPress: () => addAfterPhoto('camera') },
+      { text: t('detailScreen.gallery'), onPress: () => addAfterPhoto('library') },
+      { text: tc('actions.cancel'), style: 'cancel' },
+    ]);
+
   const updateStatus = async (status: 'in_progress' | 'resolved') => {
+    // A finished job needs a photo of the cleaned spot, shown beside the citizen's photo
+    if (status === 'resolved' && afterPhotos.length === 0) {
+      setActionError(t('detailScreen.needAfterPhoto'));
+      return;
+    }
     setBusy(true);
     setActionError('');
     try {
-      await api.patch(`/complaints/${id}/status`, { status });
+      if (status === 'resolved') {
+        const data = new FormData();
+        data.append('status', status);
+        appendPhotos(data, afterPhotos);
+        await api.patch(`/complaints/${id}/status`, data, { headers: { 'Content-Type': 'multipart/form-data' } });
+        setAfterPhotos([]);
+      } else {
+        await api.patch(`/complaints/${id}/status`, { status });
+      }
       await load();
     } catch (err) {
       setActionError(extractErrorMessage(err, t('detailScreen.statusFailed')));
@@ -171,6 +213,8 @@ export default function ComplaintDetailScreen() {
   }
 
   const review = complaint.reviews?.[0];
+  const afterUrls = complaint.afterImageUrls ?? [];
+  const hasComparison = Boolean(complaint.imageUrls?.[0] && afterUrls[0]);
   const reachedIndex = STATUS_STEPS.indexOf(complaint.status);
   const isAssignedWorker = user?.role === 'worker' && complaint.assignedWorkerId === user.id;
   const canReview = user?.role === 'citizen' && complaint.citizenId === user.id && complaint.status === 'resolved' && !review;
@@ -209,17 +253,31 @@ export default function ComplaintDetailScreen() {
           </TouchableOpacity>
         </View>
 
-        {/* Photos */}
+        {/* Photos: before/after once the worker has added one, then each set */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>{t('detail.photos')}</Text>
+          <Text style={styles.sectionTitle}>{hasComparison ? t('detailScreen.beforeAfter') : t('detail.photos')}</Text>
+          {hasComparison && <BeforeAfter before={assetUrl(complaint.imageUrls[0])} after={assetUrl(afterUrls[0])} />}
           {complaint.imageUrls?.length ? (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.photos}>
-              {complaint.imageUrls.map((url) => (
-                <Image key={url} source={{ uri: assetUrl(url) }} style={styles.photo} />
-              ))}
-            </ScrollView>
+            <>
+              {afterUrls.length > 0 && <Text style={styles.photoGroup}>{t('detailScreen.reportedPhotos')}</Text>}
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.photos}>
+                {complaint.imageUrls.map((url) => (
+                  <Image key={url} source={{ uri: assetUrl(url) }} style={styles.photo} />
+                ))}
+              </ScrollView>
+            </>
           ) : (
             <Text style={styles.muted}>{t('detail.noPhotos')}</Text>
+          )}
+          {afterUrls.length > 0 && (
+            <>
+              <Text style={styles.photoGroup}>{t('detailScreen.afterPhotos')}</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.photos}>
+                {afterUrls.map((url) => (
+                  <Image key={url} source={{ uri: assetUrl(url) }} style={styles.photo} />
+                ))}
+              </ScrollView>
+            </>
           )}
         </View>
 
@@ -262,6 +320,39 @@ export default function ComplaintDetailScreen() {
         {/* Worker actions */}
         {isAssignedWorker && (complaint.status === 'assigned' || complaint.status === 'in_progress') && (
           <View style={styles.section}>
+            {complaint.status === 'in_progress' && (
+              <>
+                <Text style={styles.sectionTitle}>{t('detailScreen.finishTitle')}</Text>
+                <Text style={styles.muted}>{t('detailScreen.finishHint')}</Text>
+                <View style={styles.afterRow}>
+                  {afterPhotos.map((photo, i) => (
+                    <View key={photo.uri} style={styles.afterThumb}>
+                      <Image source={{ uri: photo.uri }} style={styles.afterImage} />
+                      <TouchableOpacity
+                        style={styles.removePhoto}
+                        onPress={() => setAfterPhotos((p) => p.filter((_, j) => j !== i))}
+                        accessibilityLabel={t('detailScreen.removePhoto')}
+                        hitSlop={8}
+                      >
+                        <X size={14} color={colors.white} />
+                      </TouchableOpacity>
+                    </View>
+                  ))}
+                  {afterPhotos.length < MAX_PHOTOS && (
+                    <TouchableOpacity
+                      testID="detail-add-after-photo"
+                      style={styles.addPhoto}
+                      onPress={chooseAfterPhotoSource}
+                      accessibilityRole="button"
+                      accessibilityLabel={t('detailScreen.addAfterPhoto')}
+                    >
+                      <Camera size={24} color={colors.primary} />
+                      <Text style={styles.addPhotoText}>{t('detailScreen.addAfterPhoto')}</Text>
+                    </TouchableOpacity>
+                  )}
+                </View>
+              </>
+            )}
             <TouchableOpacity
               testID="detail-status-action"
               style={[styles.primaryButton, busy && styles.disabled]}
@@ -370,6 +461,19 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.bodySemiBold, fontSize: 15, color: colors.primary },
   photos: { gap: 8 },
   photo: { width: 120, height: 120, borderRadius: 10, backgroundColor: colors.surface3 },
+  photoGroup: {
+    fontFamily: Fonts.bodySemiBold, fontSize: 13, color: colors.textSecondary, marginTop: 4 },
+  afterRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  afterThumb: { width: 96, height: 96 },
+  afterImage: { width: 96, height: 96, borderRadius: 10, backgroundColor: colors.surface3 },
+  removePhoto: {
+    position: 'absolute', top: 4, right: 4, width: 24, height: 24, borderRadius: 12,
+    backgroundColor: 'rgba(0,0,0,0.6)', alignItems: 'center', justifyContent: 'center' },
+  addPhoto: {
+    width: 96, height: 96, borderRadius: 10, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.primary,
+    alignItems: 'center', justifyContent: 'center', gap: 4, padding: 6, backgroundColor: colors.primaryLight },
+  addPhotoText: {
+    fontFamily: Fonts.bodySemiBold, fontSize: 11, color: colors.primary, textAlign: 'center' },
   step: { flexDirection: 'row', gap: 12 },
   stepRail: { alignItems: 'center' },
   stepLine: { width: 2, flex: 1, minHeight: 16 },
