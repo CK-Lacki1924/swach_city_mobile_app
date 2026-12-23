@@ -179,6 +179,23 @@
     "reviewFailed": "आपकी समीक्षा नहीं भेजी जा सकी।",
     "commentPlaceholder": "अपनी राय बताएँ… (वैकल्पिक)",
     "star_one": "{{count}} तारा",
-    "star_other": "{{count}} तारे"
+    "star_other": "{{count}} तारे",
+    "beforeAfter": "पहले और बाद",
+    "before": "पहले",
+    "after": "बाद",
+    "compareLabel": "सफ़ाई से पहले और बाद की तस्वीरों की तुलना करें",
+    "compareValue": "{{before}}% पहले की तस्वीर, {{after}}% बाद की तस्वीर",
+    "compareHint": "पहले और बाद की तुलना के लिए तस्वीर पर उँगली खिसकाएँ।",
+    "reportedPhotos": "दर्ज की गई",
+    "afterPhotos": "सफ़ाई के बाद",
+    "finishTitle": "काम पूरा करें",
+    "finishHint": "साफ़ की गई जगह की तस्वीर लें। यह नागरिक की तस्वीर के साथ दिखेगी।",
+    "addAfterPhoto": "बाद की तस्वीर जोड़ें",
+    "camera": "तस्वीर लें",
+    "gallery": "गैलरी से चुनें",
+    "removePhoto": "तस्वीर हटाएँ",
+    "needAfterPhoto": "पहले साफ़ की गई जगह की तस्वीर जोड़ें।",
+    "permissionTitle": "अनुमति चाहिए",
+    "permission": "बाद की तस्वीर जोड़ने के लिए सेटिंग्स में कैमरा या फ़ोटो की अनुमति दें।"
   }
 }
