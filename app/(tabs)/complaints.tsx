@@ -9,6 +9,8 @@ import { colors } from '../../lib/colors';
 import { useSession } from '../../lib/session';
 import ReportFab from '../../components/ReportFab';
 import { PriorityBadge, StatusChip, priorityColor } from '../../components/ui';
+import SlaBadge from '../../components/SlaBadge';
+import { SlaState } from '../../lib/sla';
 import { Fonts } from '../../theme';
 
 interface Complaint {
@@ -19,6 +21,8 @@ interface Complaint {
   priority: string;
   status: string;
   createdAt: string;
+  dueAt?: string | null;
+  slaStatus?: SlaState | null;
   citizen?: { id: string; name: string; email: string };
 }
 
@@ -78,6 +82,7 @@ export default function ComplaintsScreen() {
         <PriorityBadge level={item.priority} />
         <StatusChip status={item.status} />
       </View>
+      <SlaBadge complaint={item} />
       <Text style={styles.complaintAddress}>{item.address}</Text>
       <Text style={styles.complaintTitle}>{item.title}</Text>
       <View style={styles.complaintMeta}>

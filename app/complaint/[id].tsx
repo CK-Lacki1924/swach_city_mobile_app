@@ -16,6 +16,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import { ArrowLeft, MapPin, ExternalLink, Star, CheckCircle, Circle, User, Award, Camera, X } from 'lucide-react-native';
 import BeforeAfter from '../../components/BeforeAfter';
+import SlaBadge from '../../components/SlaBadge';
+import { SlaState } from '../../lib/sla';
 import { MAX_PHOTOS, Photo, appendPhotos, shrinkPhoto } from '../../lib/reportKit';
 import { api, assetUrl, extractErrorMessage } from '../../lib/api';
 import { colors } from '../../lib/colors';
@@ -46,6 +48,8 @@ interface ComplaintDetail {
   assignedWorkerId?: string | null;
   createdAt: string;
   resolvedAt?: string | null;
+  dueAt?: string | null;
+  slaStatus?: SlaState | null;
   rewardPoints?: number | null;
   citizen?: { id: string; name: string };
   assignedWorker?: { id: string; name: string } | null;
@@ -237,6 +241,7 @@ export default function ComplaintDetailScreen() {
             <StatusChip status={complaint.status} />
           </View>
           <Text style={styles.sla}>{tc(`priority.sla.${complaint.priority}`)}</Text>
+          <SlaBadge complaint={complaint} all />
           <Text style={styles.description}>{complaint.description}</Text>
         </View>
 
