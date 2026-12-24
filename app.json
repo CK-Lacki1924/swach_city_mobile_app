@@ -69,7 +69,7 @@
       "expo-localization"
     ],
     "extra": {
-      "apiUrl": "http://192.168.1.5:3000/api",
+      "apiUrl": "https://j21qm1lv-5173.inc1.devtunnels.ms/api",
       "router": {
         "asyncRoutes": {
           "web": true
