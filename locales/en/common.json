@@ -19,10 +19,10 @@
     "medium": "Medium",
     "low": "Low",
     "sla": {
-      "critical": "Act within 2 hours",
-      "high": "Act within 4 hours",
-      "medium": "Act within 24 hours",
-      "low": "Act within 72 hours"
+      "critical": "Resolve within 2 hours",
+      "high": "Resolve within 4 hours",
+      "medium": "Resolve within 24 hours",
+      "low": "Resolve within 72 hours"
     }
   },
   "status": {
@@ -109,5 +109,19 @@
     "Never throw garbage on the road",
     "Spotted a garbage pile? Report it in Swach City",
     "Thank your sanitation workers for keeping us healthy"
-  ]
+  ],
+  "sla": {
+    "overdueBy": "Overdue by {{time}}",
+    "dueIn": "Due in {{time}}",
+    "met": "Resolved on time",
+    "missed": "Resolved {{time}} late",
+    "units": {
+      "minutes_one": "{{count}} minute",
+      "minutes_other": "{{count}} minutes",
+      "hours_one": "{{count}} hour",
+      "hours_other": "{{count}} hours",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days"
+    }
+  }
 }
