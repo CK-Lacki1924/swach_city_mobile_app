@@ -14,7 +14,12 @@ export const API_BASE = devHost
   ? `http://${devHost}:3000/api`
   : (expoExtra.apiUrl ?? 'http://localhost:3000/api');
 
-export const api = axios.create({ baseURL: API_BASE });
+// A VS Code / Microsoft dev tunnel shows browsers a "you're about to connect" page first;
+// this header lets the app's requests straight through.
+export const api = axios.create({
+  baseURL: API_BASE,
+  headers: /\.devtunnels\.ms/.test(API_BASE) ? { 'X-Tunnel-Skip-AntiPhishing-Page': 'true' } : undefined,
+});
 
 // Server root without /api — uploaded photos are served from /uploads
 export const API_ORIGIN = API_BASE.replace(/\/api\/?$/, '');
