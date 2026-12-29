@@ -123,5 +123,9 @@
       "days_one": "{{count}} day",
       "days_other": "{{count}} days"
     }
+  },
+  "notifications": {
+    "channelName": "Work assigned to you",
+    "channelDescription": "New garbage complaints assigned to you and reminders from officers"
   }
 }

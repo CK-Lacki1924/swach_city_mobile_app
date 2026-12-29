@@ -123,5 +123,9 @@
       "days_one": "{{count}} ದಿನ",
       "days_other": "{{count}} ದಿನಗಳು"
     }
+  },
+  "notifications": {
+    "channelName": "ನಿಮಗೆ ನೇಮಿಸಿದ ಕೆಲಸ",
+    "channelDescription": "ನಿಮಗೆ ನೇಮಿಸಿದ ಹೊಸ ಕಸದ ದೂರುಗಳು ಮತ್ತು ಅಧಿಕಾರಿಗಳ ನೆನಪೋಲೆಗಳು"
   }
 }

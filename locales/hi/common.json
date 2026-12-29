@@ -123,5 +123,9 @@
       "days_one": "{{count}} दिन",
       "days_other": "{{count}} दिन"
     }
+  },
+  "notifications": {
+    "channelName": "आपको सौंपा गया काम",
+    "channelDescription": "आपको सौंपी गई नई कचरा शिकायतें और अधिकारियों की याद"
   }
 }
