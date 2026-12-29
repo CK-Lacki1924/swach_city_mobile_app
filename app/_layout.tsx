@@ -15,6 +15,7 @@ import { getToken } from '../lib/auth';
 import { greenHeader } from '../components/HeaderTitle';
 import IntroAnimation, { LAUNCH_BG } from '../components/IntroAnimation';
 import { getShowIntro, markIntroFinished } from '../lib/intro';
+import { useOpenNotificationTaps } from '../lib/push';
 // Registers the sign-out-on-401 handler used by lib/api
 import '../lib/session';
 // Initialises translations before any screen renders
@@ -85,9 +86,13 @@ export default function RootLayout() {
   const showSplash = !showIntro && !waitingForIntro && !ready;
 
   // The app is on screen: let Home start its street animation
+  const onScreen = !showIntro && !showSplash && !waitingForIntro;
   useEffect(() => {
-    if (!showIntro && !showSplash && !waitingForIntro) markIntroFinished();
-  }, [showIntro, showSplash, waitingForIntro]);
+    if (onScreen) markIntroFinished();
+  }, [onScreen]);
+
+  // A tapped "work assigned" notification opens that complaint
+  useOpenNotificationTaps(onScreen);
 
   return (
     <View style={styles.root}>

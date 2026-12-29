@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { router } from 'expo-router';
 import { api, setUnauthorizedHandler } from './api';
 import { AuthUser, clearToken, getToken, setToken } from './auth';
+import { registerForPush, unregisterPush } from './push';
 
 // Signed-in user, cached for the app session. Filled from the login/sign-up response
 // or, on a cold start with a stored token, from GET /auth/me.
@@ -11,6 +12,8 @@ const listeners = new Set<(user: AuthUser | null) => void>();
 function setCurrentUser(user: AuthUser | null) {
   currentUser = user;
   listeners.forEach((listener) => listener(user));
+  // Workers get a notification on this phone when work is assigned to them
+  if (user?.role === 'worker') registerForPush();
 }
 
 // Call after a successful login / sign-up / OTP verification
@@ -21,6 +24,7 @@ export async function startSession(token: string, user: AuthUser): Promise<void>
 }
 
 export async function signOut(): Promise<void> {
+  await unregisterPush();
   await clearToken();
   (globalThis as any).__mobileToken = null;
   setCurrentUser(null);
