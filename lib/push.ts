@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
-import Constants, { ExecutionEnvironment } from 'expo-constants';
+import { isRunningInExpoGo } from 'expo';
 import { router } from 'expo-router';
 import { api } from './api';
 import i18n from './i18n';
@@ -13,7 +13,8 @@ import i18n from './i18n';
 // google-services.json from the Firebase project (app.json android.googleServicesFile).
 
 type NotificationsModule = typeof import('expo-notifications');
-const inExpoGo = Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
+// Expo's own check (expo-constants' executionEnvironment no longer says "storeClient" in Expo Go 58)
+const inExpoGo = isRunningInExpoGo();
 const Notifications: NotificationsModule | null =
   Platform.OS === 'android' && !inExpoGo ? (require('expo-notifications') as NotificationsModule) : null;
 

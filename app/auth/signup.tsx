@@ -48,7 +48,7 @@ export default function SignupScreen() {
   };
 
   return (
-    <AuthScreen title={t('register.title')} subtitle={t('register.subtitle')} icon={<UserPlus size={30} color="#FFFFFF" />}>
+    <AuthScreen title={t('register.title')} subtitle={t('register.subtitle')} icon={<UserPlus size={18} color="#FFFFFF" />}>
       <AppInput label={t('register.name')} icon={icon(User)} placeholder={t('register.namePlaceholder')} autoCapitalize="words" autoComplete="name" value={form.name} onChangeText={set('name')} />
       <AppInput label={t('register.email')} icon={icon(Mail)} placeholder={t('register.emailPlaceholder')} autoCapitalize="none" autoComplete="email" keyboardType="email-address" value={form.email} onChangeText={set('email')} />
       <AppInput label={t('register.phone')} icon={icon(Phone)} placeholder={t('register.phonePlaceholder')} autoComplete="tel" keyboardType="phone-pad" value={form.phone} onChangeText={set('phone')} />
