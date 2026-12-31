@@ -43,7 +43,7 @@ export default function ForgotPasswordScreen() {
       <AuthScreen
         title={t('forgot.sentTitle')}
         subtitle={t('forgot.sentBody', { email: email.trim() })}
-        icon={<CheckCircle size={30} color="#FFFFFF" />}
+        icon={<CheckCircle size={18} color="#FFFFFF" />}
       >
         <ErrorBanner message={error} />
         <AppButton title={t('forgot.resend')} variant="secondary" onPress={request} loading={submitting} />
@@ -53,7 +53,7 @@ export default function ForgotPasswordScreen() {
   }
 
   return (
-    <AuthScreen title={t('forgot.title')} subtitle={t('forgot.subtitle')} icon={<KeyRound size={30} color="#FFFFFF" />}>
+    <AuthScreen title={t('forgot.title')} subtitle={t('forgot.subtitle')} icon={<KeyRound size={18} color="#FFFFFF" />}>
       <AppInput
         label={t('forgot.email')}
         icon={<Mail size={18} color={Colors.textMuted} />}
