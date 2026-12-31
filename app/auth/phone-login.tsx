@@ -54,7 +54,7 @@ export default function PhoneLoginScreen() {
 
   if (step === 'phone') {
     return (
-      <AuthScreen title={t('phone.title')} subtitle={t('phone.subtitle')} icon={<Phone size={30} color="#FFFFFF" />}>
+      <AuthScreen title={t('phone.title')} subtitle={t('phone.subtitle')} icon={<Phone size={18} color="#FFFFFF" />}>
         <AppInput
           label={t('phone.phone')}
           icon={<Phone size={18} color={Colors.textMuted} />}
@@ -82,7 +82,7 @@ export default function PhoneLoginScreen() {
     <AuthScreen
       title={t('phone.verifyTitle')}
       subtitle={t('phone.verifySubtitle', { phone: form.phone })}
-      icon={<KeyRound size={30} color="#FFFFFF" />}
+      icon={<KeyRound size={18} color="#FFFFFF" />}
     >
       <AppInput
         label={t('phone.code')}

@@ -41,7 +41,7 @@ export default function ResetPasswordScreen() {
 
   if (!token) {
     return (
-      <AuthScreen title={t('reset.invalidTitle')} subtitle={t('reset.invalidBody')} icon={<KeyRound size={30} color="#FFFFFF" />}>
+      <AuthScreen title={t('reset.invalidTitle')} subtitle={t('reset.invalidBody')} icon={<KeyRound size={18} color="#FFFFFF" />}>
         <AppButton title={t('reset.requestNew')} onPress={() => router.replace('/auth/forgot-password')} />
         <AuthLink action={t('reset.backToSignIn')} onPress={() => router.replace('/auth/login')} />
       </AuthScreen>
@@ -50,7 +50,7 @@ export default function ResetPasswordScreen() {
 
   const lockIcon = <Lock size={18} color={Colors.textMuted} />;
   return (
-    <AuthScreen title={t('reset.title')} subtitle={t('reset.subtitle')} icon={<KeyRound size={30} color="#FFFFFF" />}>
+    <AuthScreen title={t('reset.title')} subtitle={t('reset.subtitle')} icon={<KeyRound size={18} color="#FFFFFF" />}>
       <AppInput label={t('reset.newPassword')} icon={lockIcon} placeholder="••••••••" secureTextEntry autoComplete="new-password" value={form.password} onChangeText={(password) => setForm({ ...form, password })} />
       <AppInput label={t('reset.confirmPassword')} icon={lockIcon} placeholder="••••••••" secureTextEntry autoComplete="new-password" value={form.confirmPassword} onChangeText={(confirmPassword) => setForm({ ...form, confirmPassword })} />
       <ErrorBanner message={error} />
