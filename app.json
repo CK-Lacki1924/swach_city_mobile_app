@@ -77,7 +77,7 @@
       ]
     ],
     "extra": {
-      "apiUrl": "https://j21qm1lv-5173.inc1.devtunnels.ms/api",
+      "apiUrl": "https://swach-city-api.onrender.com/api",
       "router": {
         "asyncRoutes": {
           "web": true
