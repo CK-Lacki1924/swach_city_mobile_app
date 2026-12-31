@@ -66,10 +66,18 @@
         }
       ],
       "expo-font",
-      "expo-localization"
+      "expo-localization",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#1B6B3A",
+          "defaultChannel": "work"
+        }
+      ]
     ],
     "extra": {
-      "apiUrl": "https://j21qm1lv-5173.inc1.devtunnels.ms/api",
+      "apiUrl": "https://swach-city-api.onrender.com/api",
       "router": {
         "asyncRoutes": {
           "web": true
